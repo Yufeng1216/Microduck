@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+
+# Training outputs / checkpoints / logs (large; push models to the HF Hub instead)
+outputs/
+logs/
+wandb/
+runs/
+*.pt
+*.ckpt
+*.onnx
+
+# Motion files we generate (large; push to the HF Hub instead)
+data/
+*.npz
+
+# Secrets
+.env
+*.token
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Personal dev notes (local only, backed up with the folder)
+notes/
