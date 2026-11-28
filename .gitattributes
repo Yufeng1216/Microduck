@@ -1,0 +1,6 @@
+# Store text files with LF line endings in the repo; Git converts per platform on checkout.
+* text=auto
+# Shell scripts run inside WSL (Linux): they must keep LF, or bash fails on "\r".
+*.sh text eol=lf
+# PowerShell scripts keep Windows line endings (Windows PowerShell 5.1 expects them).
+*.ps1 text eol=crlf
