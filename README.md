@@ -1,6 +1,8 @@
 <div align="center">
 
-# Microduck: MLP + PPO vs MLP + SuperMimic
+<img src="assets/hero.webp" alt="Microduck: PPO vs SuperMimic, model-free RL vs a differentiable world model on BAM servo models" width="100%" />
+
+<br />
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -9,19 +11,29 @@
 ![Python](https://img.shields.io/badge/Python-3.12_%7C_3.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-CUDA-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
 ![WSL2](https://img.shields.io/badge/Windows_11-WSL2-0078D4?style=flat-square&logo=windows&logoColor=white)
+![GPU](https://img.shields.io/badge/GPU-RTX_3070_Laptop_8_GB-76B900?style=flat-square&logo=nvidia&logoColor=white)
 
 </div>
 
-Two ways to train the same MLP policy for **[Microduck](https://github.com/pollen-robotics/microduck)** (Pollen Robotics), an 800 g, 25 cm bipedal duck robot:
+Two ways to train the same kind of MLP policy for **[Microduck](https://github.com/pollen-robotics/microduck)** (Pollen Robotics), an 800 g, 25 cm bipedal duck robot:
 
 - **PPO**: model-free reinforcement learning, by massive trial and error in a GPU simulator.
 - **[SuperMimic](https://supermimic.github.io)**: first learn a differentiable world model, then train the policy with analytic gradients through it.
 
-Both use **the same robot, the same actuator model (BAM M6, identified on the real XL330 servos) and the same task**.
+Both train on **the same motion-tracking task, the same servo model (BAM M6, identified on the real XL330 servos) and the same simulator version**, each with its official training configuration.
 Both are exported to ONNX and scored with the same metrics in **standard CPU MuJoCo** (sim2sim).
 Everything runs on one RTX 3070 laptop, with a cloud budget of at most $20.
 
-> **Status:** 🔄 in progress. Done: environments, the PPO walking baseline, the SuperMimic memory tests, BAM ported to mjlab 1.6. Done: the shared Microduck tracking task and its motion library (21 clips). Not started: the two training runs, the evaluation.
+**Task:** follow a reference motion: walking forward, backward, sideways, turning in place and while walking.
+**Motion library:** 21 clips × 12 s, recorded in simulation from Pollen's official walking policy ([docs/06](docs/06_motion_library.md)).
+
+| Forward | Sideways | Turning in place | Turning while walking |
+|---|---|---|---|
+| ![walking forward](assets/ref_fwd.gif) | ![walking sideways](assets/ref_left.gif) | ![turning in place](assets/ref_turn_left.gif) | ![turning while walking](assets/ref_fwd_turn_left.gif) |
+
+<sub>Reference motions from the library, played back in MuJoCo at real speed. These are what both methods learn to track; their own rollouts go here once training is done.</sub>
+
+> **Status:** 🔄 training. Done: environments, BAM ported to mjlab 1.6, the shared tracking task and its motion library. Running now: PPO (official 30,000 iterations), then SuperMimic (until its tracking error plateaus). Not started: the evaluation.
 
 ## How it works
 
@@ -46,7 +58,7 @@ src/             our code: the Microduck tracking task for mjlab 1.6 (microduck_
 third_party/bam/ BAM, ported to mjlab 1.6 (Apache-2.0, changes listed in its README)
 docs/            the tutorial, one file per stage (English *.md, Chinese *.zh-CN.md)
 results/         (later) evaluation results per method
-assets/          (later) GIFs and charts for this page
+assets/          the cover (made by scripts/make_hero.py) and GIFs (scripts/render_motion.py)
 ```
 
 The upstream repos (microduck_rl, supermimic, mjlab_research) are cloned by `scripts/setup.sh` into `~/projects/microduck_ws/` inside WSL, pinned to exact commits ([how this repo works](docs/how_this_repo_works.md) §2).
@@ -93,3 +105,4 @@ Code in this repository is under the MIT License ([LICENSE](LICENSE)), except `t
 a modified copy of BAM, which stays Apache-2.0 ([its README](third_party/bam/README.md) lists the changes).
 The upstream [microduck_rl](https://github.com/pollen-robotics/microduck_rl), [supermimic](https://github.com/HybridRobotics/supermimic) and [BAM](https://github.com/Rhoban/bam) are Apache-2.0;
 the Microduck 3D model files are CC BY-NC-SA 4.0. They are not included here and are fetched from upstream by `setup.sh`.
+The cover and GIFs in `assets/` are renders of that 3D model (by Pollen Robotics), so they are CC BY-NC-SA 4.0 too, not MIT.

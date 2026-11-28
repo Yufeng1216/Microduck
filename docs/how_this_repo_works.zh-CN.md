@@ -74,7 +74,7 @@ Microduck/
 ├── third_party/bam/       复制过来、改成能在 mjlab 1.6 上跑的 BAM；仍是 Apache-2.0（第 4 章）
 ├── docs/                  教程，一个阶段一个文件（英文 *.md，中文 *.zh-CN.md）
 ├── results/               （后续）每种方法的评测结果
-├── assets/                （后续）README 用的 GIF 和图
+├── assets/                README 的封面和 GIF（scripts/make_hero.py、scripts/render_motion.py 生成）
 └── notes/                 个人开发日志（只在本地，不上传）
 
 ~/projects/microduck_ws/   （WSL 里，setup.sh 建的）
