@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero.webp" alt="Microduck: PPO vs SuperMimic, model-free RL vs a differentiable world model on BAM servo models" width="100%" />
+<img src="assets/hero.webp" alt="Microduck" width="100%" />
 
 <br />
 

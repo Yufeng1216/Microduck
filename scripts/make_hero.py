@@ -69,11 +69,8 @@ def main() -> None:
 
   # Left: tagline, title, subtitle.
   d = ImageDraw.Draw(bg)
-  spaced(d, (122, 238), "REINFORCEMENT LEARNING · MJLAB · MICRODUCK", ImageFont.truetype(str(FONT_SEMI), 28), BLUE, 7)
-  title = ImageFont.truetype(str(FONT_BOLD), 112)
-  d.text((114, 288), "Microduck", font=title, fill=INK)
-  d.text((114, 410), "PPO vs SuperMimic", font=title, fill=BLUE)
-  d.text((122, 560), "Model-free RL vs a differentiable world model, on BAM servo models", font=ImageFont.truetype(str(FONT_REG), 32), fill=GREY)
+  spaced(d, (122, 288), "REINFORCEMENT LEARNING · MJLAB · MICRODUCK", ImageFont.truetype(str(FONT_SEMI), 28), BLUE, 7)
+  d.text((114, 326), "Microduck", font=ImageFont.truetype(str(FONT_BOLD), 120), fill=INK)
 
   # Rounded corners.
   mask = Image.new("L", (W, H), 0)
