@@ -12,6 +12,9 @@ export MICRODUCK_WS="${MICRODUCK_WS:-$HOME/projects/microduck_ws}"
 # This repo (the folder that holds scripts/).
 export MICRODUCK_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# uv installs itself to ~/.local/bin, which non-login shells (wsl -- bash script.sh) don't have on PATH.
+export PATH="$HOME/.local/bin:$PATH"
+
 # uv keeps the Python interpreters it downloads here. The default
 # (~/.local/share/uv/python) fails if ~/.local was created by root.
 export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-$MICRODUCK_WS/.uv-python}"
