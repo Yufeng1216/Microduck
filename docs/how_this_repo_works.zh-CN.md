@@ -65,6 +65,7 @@ Microduck/
 │   ├── train_supermimic.sh / .py   在鸭子任务上训 SuperMimic（第 3 章的本地配置已写好）
 │   ├── make_test_motion.py         生成测试用的 motion.npz：站着点头（第 5 章）
 │   ├── check_microduck_env.py      不训练，只把跟踪环境建起来走几步（第 5 章）
+│   ├── record_motions.sh / .py     用走路策略录动作库（第 6 章）
 │   └── bam_port/          验证移植版 BAM 和原版一致（第 4 章）
 ├── src/microduck_bench/   我们在 mjlab 1.6 上写的代码（第 5 章）
 │   ├── robot.py           鸭子 + BAM 舵机
@@ -81,7 +82,8 @@ Microduck/
 ├── supermimic/            + .venv/（Python 3.13）
 ├── mjlab_research/        被 supermimic 以"可编辑安装"的方式引用
 ├── .uv-python/            uv 下载的 Python 解释器
-├── data/                  动作文件（motion.npz），不进 git
+├── data/motions/          动作库（21 段，第 6 章），不进 git
+├── policies/official/     Pollen 官方的 alpha_walking.onnx（第 6 章），不进 git
 └── logs/                  我们的脚本写的日志：测速结果、训练时终端的完整输出
 ```
 

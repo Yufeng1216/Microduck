@@ -103,7 +103,7 @@ mjlab's tracking task and SuperMimic read the same format:
 | `joint_names` | (14,) | joint names, in the robot model's order |
 | `fps` | scalar | frames per second (we use 50) |
 
-For now there is only a **test motion** (standing and nodding), just to check the pipeline runs. The real motion library is recorded with chapter 2's walking policy, which is the next step.
+For now there is only a **test motion** (standing and nodding), just to check the pipeline runs. The real motion library is in [chapter 6](06_motion_library.md).
 
 ```bash
 cd ~/projects/microduck_ws/supermimic
@@ -161,5 +161,5 @@ What it doesn't show yet: whether the policy is any good. 4 M steps is only the 
 
 ## Next
 
-- Record the real motion library with chapter 2's walking policy (walking clips at different speeds and turns).
+- Record the real motion library (walking clips at different speeds and turns): [chapter 6](06_motion_library.md).
 - Train both methods on this task.

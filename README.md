@@ -21,7 +21,7 @@ Both use **the same robot, the same actuator model (BAM M6, identified on the re
 Both are exported to ONNX and scored with the same metrics in **standard CPU MuJoCo** (sim2sim).
 Everything runs on one RTX 3070 laptop, with a cloud budget of at most $20.
 
-> **Status:** 🔄 in progress. Done: environments, the PPO walking baseline, the SuperMimic memory tests, BAM ported to mjlab 1.6. In progress: the shared Microduck tracking task. Not started: the motion library, the two training runs, the evaluation.
+> **Status:** 🔄 in progress. Done: environments, the PPO walking baseline, the SuperMimic memory tests, BAM ported to mjlab 1.6. Done: the shared Microduck tracking task and its motion library (21 clips). Not started: the two training runs, the evaluation.
 
 ## How it works
 
@@ -75,8 +75,8 @@ New to Linux and the tooling? Start with [how this repo works](docs/how_this_rep
 | 2 | PPO walking baseline: the policy that will make the reference motions | [docs/02_ppo_walking_baseline.md](docs/02_ppo_walking_baseline.md) |
 | 3 | How SuperMimic learns, and fitting it on an 8 GB GPU | [docs/03_supermimic_and_memory.md](docs/03_supermimic_and_memory.md) |
 | 4 | Moving the BAM servo model to mjlab 1.6 | [docs/04_bam_port.md](docs/04_bam_port.md) |
-| 5 | The motion-tracking task both methods share | [docs/05_tracking_task.md](docs/05_tracking_task.md) 🔄 |
-| 6 | Motion library: record the walking policy as `motion.npz` | ⏳ |
+| 5 | The motion-tracking task both methods share | [docs/05_tracking_task.md](docs/05_tracking_task.md) |
+| 6 | Motion library: record a walking policy as `motion.npz` | [docs/06_motion_library.md](docs/06_motion_library.md) |
 | 7 | Training: PPO vs SuperMimic on the tracking task | ⏳ |
 | 8 | Evaluation: CPU MuJoCo sim2sim | ⏳ |
 | – | How this repo works (what every file is for) | [docs/how_this_repo_works.md](docs/how_this_repo_works.md) |

@@ -87,7 +87,8 @@ The last iterations of the log:
 | `Metrics/twist/error_vel_xy` | 0.42 | tracking error of the straight-line speed |
 | `Metrics/twist/error_vel_yaw` | 1.07–1.13 | tracking error of the turning speed; looks high |
 
-PS: I have not yet checked the units and definition of the two error metrics, so "turning error is high" is not a conclusion yet. It gets checked when the gait is viewed in CPU MuJoCo.
+PS: **it later turned out this policy has not learned to follow commands** (while recording motions, chapter 6): it walks at 0.3 m/s forward (0.195 m/s actual), but at smaller speeds, backwards and sideways it mostly stands still.
+The cause is training for only 2000 iterations; the official config defaults to 50,000. A high `Mean episode length` only means it doesn't fall, not that it follows commands; the speed errors show that.
 
 ## 6. Training curves
 
