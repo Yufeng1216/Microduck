@@ -28,7 +28,11 @@ if [ "$RESUME" = 1 ]; then
   RUN=$(ls -d logs/rsl_rl/velocity/*_"$NAME" 2>/dev/null | sort | tail -1)
   [ -n "$RUN" ] || { echo "no previous $NAME run under logs/rsl_rl/velocity/"; exit 1; }
   CKPT=$(ls "$RUN"/model_*.pt | sed 's/.*model_\([0-9]*\)\.pt/\1/' | sort -n | tail -1)
-  echo ">>> resuming $RUN from model_$CKPT.pt"
+  # rsl_rl counts --agent.max-iterations from the loaded checkpoint, so ask only for what is left.
+  LEFT=$((ITERS - CKPT))
+  [ "$LEFT" -gt 0 ] || { echo "model_$CKPT.pt already reached $ITERS iterations"; exit 0; }
+  echo ">>> resuming $RUN from model_$CKPT.pt: $LEFT iterations left (to $ITERS)"
+  ARGS[3]=$LEFT
   ARGS+=(--agent.load-run "$(basename "$RUN")" --agent.load-checkpoint "model_$CKPT.pt" --agent.resume True)
 fi
 
