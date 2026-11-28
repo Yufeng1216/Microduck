@@ -21,16 +21,16 @@ Both use **the same robot, the same actuator model (BAM M6, identified on the re
 Both are exported to ONNX and scored with the same metrics in **standard CPU MuJoCo** (sim2sim).
 Everything runs on one RTX 3070 laptop, with a cloud budget of at most $20.
 
-> **Status:** 🔄 in progress. Environments are set up and the PPO walking baseline is training; the Microduck motion-tracking task, the SuperMimic port and the shared evaluation are not done yet.
+> **Status:** 🔄 in progress. Done: environments, the PPO walking baseline, the SuperMimic memory tests, BAM ported to mjlab 1.6. In progress: the shared Microduck tracking task. Not started: the motion library, the two training runs, the evaluation.
 
 ## How it works
 
 | Method | Paper | Policy | Idea | Framework |
 |---|---|---|---|---|
-| **MLP + PPO** | [Schulman et al., 2017](https://arxiv.org/abs/1707.06347) | MLP 512-256-128 | 4096 ducks simulated at once on the GPU; the policy gradient is estimated from advantages, and each update is clipped to stay close to the old policy | [microduck_rl](https://github.com/pollen-robotics/microduck_rl) (mjlab 1.3 + rsl_rl) |
+| **MLP + PPO** | [Schulman et al., 2017](https://arxiv.org/abs/1707.06347) | MLP 512-256-128 | 4096 ducks simulated at once on the GPU; the policy gradient is estimated from advantages, and each update is clipped to stay close to the old policy | mjlab 1.6 + rsl_rl (the walking baseline that makes the reference motions: [microduck_rl](https://github.com/pollen-robotics/microduck_rl), mjlab 1.3) |
 | **MLP + SuperMimic** | [Liao et al., CoRL 2026](https://supermimic.github.io) | MLP | learn a world model from simulator data; the policy imagines a few steps inside it and the tracking error is backpropagated through them (BPTT); gradients never pass through the simulator | [supermimic](https://github.com/HybridRobotics/supermimic) (mjlab 1.6) |
 
-- **Same world.** Both use the BAM M6 servo model (voltage control, back-EMF, load-dependent friction) with the same randomization of voltage, delay and friction. Only the learning method changes.
+- **Same world.** Both train on one tracking task on mjlab 1.6, with the BAM M6 servo model (voltage control, back-EMF, load-dependent friction) and the same randomization. Only the learning method changes.
 - **Same test.** Training runs in MuJoCo Warp (GPU); evaluation moves to CPU MuJoCo + BAM on the same reference motions: tracking error, fall rate, per-motion success.
 - **Consumer hardware.** The full scale (4096 parallel environments) fits on an 8 GB laptop GPU at 3.6 s per iteration ([docs/00](docs/00_environment.md) §6).
 
@@ -41,7 +41,9 @@ Everything runs on one RTX 3070 laptop, with a cloud budget of at most $20.
 ## Repository
 
 ```text
-scripts/         run inside WSL: setup (setup.sh), speed test (bench.sh), PPO training (train_ppo.sh)
+scripts/         run inside WSL: setup, speed test, PPO and SuperMimic training, env checks, the BAM port check
+src/             our code: the Microduck tracking task for mjlab 1.6 (microduck_bench/)
+third_party/bam/ BAM, ported to mjlab 1.6 (Apache-2.0, changes listed in its README)
 docs/            the tutorial, one file per stage (English *.md, Chinese *.zh-CN.md)
 results/         (later) evaluation results per method
 assets/          (later) GIFs and charts for this page
@@ -70,12 +72,13 @@ New to Linux and the tooling? Start with [how this repo works](docs/how_this_rep
 |---|---|---|
 | 0 | Environment: WSL2, uv, two environments, speed test | [docs/00_environment.md](docs/00_environment.md) |
 | 1 | RL basics: MDPs, value functions, PPO, the BAM servo model | [docs/01_rl_basics.md](docs/01_rl_basics.md) |
-| 2 | PPO walking baseline: reproduce the official Velocity task | ⏳ |
-| 3 | Motion library: record official policies' trajectories as `motion.npz` | ⏳ |
-| 4 | MLP + PPO motion tracking | ⏳ |
-| 5 | Port BAM to mjlab 1.6 | ⏳ |
-| 6 | MLP + SuperMimic: world model and BPTT | ⏳ |
-| 7 | Evaluation protocol: CPU MuJoCo sim2sim | ⏳ |
+| 2 | PPO walking baseline: the policy that will make the reference motions | [docs/02_ppo_walking_baseline.md](docs/02_ppo_walking_baseline.md) |
+| 3 | How SuperMimic learns, and fitting it on an 8 GB GPU | [docs/03_supermimic_and_memory.md](docs/03_supermimic_and_memory.md) |
+| 4 | Moving the BAM servo model to mjlab 1.6 | [docs/04_bam_port.md](docs/04_bam_port.md) |
+| 5 | The motion-tracking task both methods share | [docs/05_tracking_task.md](docs/05_tracking_task.md) 🔄 |
+| 6 | Motion library: record the walking policy as `motion.npz` | ⏳ |
+| 7 | Training: PPO vs SuperMimic on the tracking task | ⏳ |
+| 8 | Evaluation: CPU MuJoCo sim2sim | ⏳ |
 | – | How this repo works (what every file is for) | [docs/how_this_repo_works.md](docs/how_this_repo_works.md) |
 
 ## Hardware

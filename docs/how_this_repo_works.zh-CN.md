@@ -13,13 +13,15 @@
             │                                                                              │
   方法 A：MLP + PPO                                              方法 B：MLP + SuperMimic
   在 GPU 仿真器里大量试错，用优势估计梯度                         先学世界模型，在模型里求解析梯度
-  （microduck_rl，mjlab 1.3）                                    （supermimic，mjlab 1.6）
+  （rsl_rl，mjlab 1.6）                                          （supermimic，mjlab 1.6）
             │                                                                              │
             └──────────────▶ 都导出成 ONNX ◀──────────────────────────────────────────────┘
                                     │
                                     ▼
              同一个评测：CPU 版 MuJoCo + BAM，同样的参考动作、同样的指标（sim2sim）
 ```
+
+两种方法在 mjlab 1.6 上训练同一个跟踪任务（第 5 章）。参考动作来自一个用 microduck_rl（mjlab 1.3）训出来的 PPO 走路策略（第 2 章）。
 
 训练是在 GPU 仿真器（MuJoCo Warp）里做的，评测换到标准的 CPU 版 MuJoCo 里做。
 这样能证明策略不是钻了某一个仿真器的空子，这也是官方上真机之前的最后一道检验。
@@ -33,7 +35,7 @@
 | [microduck_rl](https://github.com/pollen-robotics/microduck_rl) | Pollen Robotics（官方） | 鸭子的 MJCF 模型、BAM 舵机接入、PPO 训练任务、CPU MuJoCo 推理脚本 |
 | [supermimic](https://github.com/HybridRobotics/supermimic) | UC Berkeley Hybrid Robotics | 世界模型 + 策略的训练循环 |
 | [mjlab_research](https://github.com/HybridRobotics/mjlab_research) | 同上 | SuperMimic 依赖的新版 mjlab |
-| **本仓库** | 我们 | 安装和训练脚本、教程、（后续）Microduck 的跟踪任务、BAM 移植、统一评测、结果 |
+| **本仓库** | 我们 | 安装和训练脚本、教程、Microduck 的跟踪任务、BAM 移植、（后续）统一评测和结果 |
 
 为什么不把上游代码复制进来？上游一直在更新，复制进来就和原作者脱节了，也说不清哪些是自己写的。
 所以 `scripts/setup.sh` 把它们**克隆到固定的提交**，本仓库只放我们自己的东西。别人复现时运行同一个脚本，就能拿到一模一样的版本。
@@ -59,7 +61,16 @@ Microduck/
 │   ├── env.sh             所有脚本共用的设置：工作区路径、uv 的设置、上游仓库固定的提交
 │   ├── setup.sh           一次性：克隆三个上游仓库、装两套环境、检查 GPU
 │   ├── bench.sh           测速：每次迭代多少秒、显存峰值
-│   └── train_ppo.sh       PPO 训练入口：smoke / velocity 两个预设，支持 --resume
+│   ├── train_ppo.sh       PPO 走路训练（microduck_rl）：smoke / velocity 两个预设，支持 --resume
+│   ├── train_supermimic.sh / .py   在鸭子任务上训 SuperMimic（第 3 章的本地配置已写好）
+│   ├── make_test_motion.py         生成测试用的 motion.npz：站着点头（第 5 章）
+│   ├── check_microduck_env.py      不训练，只把跟踪环境建起来走几步（第 5 章）
+│   └── bam_port/          验证移植版 BAM 和原版一致（第 4 章）
+├── src/microduck_bench/   我们在 mjlab 1.6 上写的代码（第 5 章）
+│   ├── robot.py           鸭子 + BAM 舵机
+│   ├── tracking.py        两种方法共用的跟踪任务
+│   └── supermimic_task.py 注册 PPO 版和 SuperMimic 版两个任务
+├── third_party/bam/       复制过来、改成能在 mjlab 1.6 上跑的 BAM；仍是 Apache-2.0（第 4 章）
 ├── docs/                  教程，一个阶段一个文件（英文 *.md，中文 *.zh-CN.md）
 ├── results/               （后续）每种方法的评测结果
 ├── assets/                （后续）README 用的 GIF 和图
@@ -70,6 +81,7 @@ Microduck/
 ├── supermimic/            + .venv/（Python 3.13）
 ├── mjlab_research/        被 supermimic 以"可编辑安装"的方式引用
 ├── .uv-python/            uv 下载的 Python 解释器
+├── data/                  动作文件（motion.npz），不进 git
 └── logs/                  我们的脚本写的日志：测速结果、训练时终端的完整输出
 ```
 
