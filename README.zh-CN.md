@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero.webp" alt="Microduck：PPO vs SuperMimic，无模型强化学习 vs 可微世界模型，基于 BAM 舵机模型" width="100%" />
+<img src="assets/hero.webp" alt="Microduck" width="100%" />
 
 <br />
 
