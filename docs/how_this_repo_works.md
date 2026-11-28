@@ -66,6 +66,7 @@ Microduck/
 │   ├── train_supermimic.sh / .py   SuperMimic training on the Microduck task (chapter 3's local settings)
 │   ├── make_test_motion.py         a test motion.npz: stand and nod (chapter 5)
 │   ├── check_microduck_env.py      build a tracking env and step it, without training (chapter 5)
+│   ├── record_motions.sh / .py     record the motion library with a walking policy (chapter 6)
 │   └── bam_port/          checks that the ported BAM matches the original (chapter 4)
 ├── src/microduck_bench/   our code for mjlab 1.6 (chapter 5)
 │   ├── robot.py           the duck + BAM servos
@@ -82,7 +83,8 @@ Microduck/
 ├── supermimic/            + .venv/ (Python 3.13)
 ├── mjlab_research/        installed into supermimic as an editable dependency
 ├── .uv-python/            Python interpreters downloaded by uv
-├── data/                  motion files (motion.npz), not in git
+├── data/motions/          the motion library (21 clips, chapter 6), not in git
+├── policies/official/     Pollen's alpha_walking.onnx (chapter 6), not in git
 └── logs/                  logs written by our scripts: speed tests, full terminal output of training
 ```
 

@@ -22,7 +22,7 @@
 训练完都导出成 ONNX，放到**标准 CPU 版 MuJoCo** 里用同一套指标评测（sim2sim）。
 全程在一台 RTX 3070 笔记本上完成，云端算力预算不超过 $20。
 
-> **状态：** 🔄 进行中。已完成：环境、PPO 行走基线、SuperMimic 显存实测、BAM 移植到 mjlab 1.6。进行中：两种方法共用的 Microduck 跟踪任务。没开始：动作库、两种方法的正式训练、评测。
+> **状态：** 🔄 进行中。已完成：环境、PPO 行走基线、SuperMimic 显存实测、BAM 移植到 mjlab 1.6。两种方法共用的 Microduck 跟踪任务和动作库（21 段）也已完成。没开始：两种方法的正式训练、评测。
 
 ## 工作原理
 
@@ -76,8 +76,8 @@ Linux 和工具不熟的话，先看 [项目导读](docs/how_this_repo_works.zh-
 | 2 | PPO 行走基线：之后用来造参考动作的策略 | [docs/02_ppo_walking_baseline.zh-CN.md](docs/02_ppo_walking_baseline.zh-CN.md) |
 | 3 | SuperMimic 怎么学，以及在 8 GB 显卡上怎么装得下 | [docs/03_supermimic_and_memory.zh-CN.md](docs/03_supermimic_and_memory.zh-CN.md) |
 | 4 | 把 BAM 舵机模型搬到 mjlab 1.6 | [docs/04_bam_port.zh-CN.md](docs/04_bam_port.zh-CN.md) |
-| 5 | 两种方法共用的动作跟踪任务 | [docs/05_tracking_task.zh-CN.md](docs/05_tracking_task.zh-CN.md) 🔄 |
-| 6 | 动作库：把走路策略录成 `motion.npz` | ⏳ |
+| 5 | 两种方法共用的动作跟踪任务 | [docs/05_tracking_task.zh-CN.md](docs/05_tracking_task.zh-CN.md) |
+| 6 | 动作库：把走路策略录成 `motion.npz` | [docs/06_motion_library.zh-CN.md](docs/06_motion_library.zh-CN.md) |
 | 7 | 正式训练：PPO vs SuperMimic | ⏳ |
 | 8 | 评测：CPU MuJoCo sim2sim | ⏳ |
 | – | 项目导读（每个文件是干什么的） | [docs/how_this_repo_works.zh-CN.md](docs/how_this_repo_works.zh-CN.md) |
