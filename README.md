@@ -86,6 +86,7 @@ New to Linux and the tooling? Start with [how this repo works](docs/how_this_rep
 
 ## License
 
-Code in this repository is under the MIT License ([LICENSE](LICENSE)).
+Code in this repository is under the MIT License ([LICENSE](LICENSE)), except `third_party/bam/`:
+a modified copy of BAM, which stays Apache-2.0 ([its README](third_party/bam/README.md) lists the changes).
 The upstream [microduck_rl](https://github.com/pollen-robotics/microduck_rl), [supermimic](https://github.com/HybridRobotics/supermimic) and [BAM](https://github.com/Rhoban/bam) are Apache-2.0;
 the Microduck 3D model files are CC BY-NC-SA 4.0. They are not included here and are fetched from upstream by `setup.sh`.

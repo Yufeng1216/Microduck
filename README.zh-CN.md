@@ -87,6 +87,7 @@ Linux 和工具不熟的话，先看 [项目导读](docs/how_this_repo_works.zh-
 
 ## 许可证
 
-本仓库的代码使用 MIT 许可证（[LICENSE](LICENSE)）。
+本仓库的代码使用 MIT 许可证（[LICENSE](LICENSE)），`third_party/bam/` 除外：
+那是修改过的 BAM 副本，仍然是 Apache-2.0（改了什么见[它的 README](third_party/bam/README.md)）。
 上游的 [microduck_rl](https://github.com/pollen-robotics/microduck_rl)、[supermimic](https://github.com/HybridRobotics/supermimic)、[BAM](https://github.com/Rhoban/bam) 都是 Apache-2.0；
 Microduck 的 3D 模型文件是 CC BY-NC-SA 4.0，本仓库不包含这些文件，由 `setup.sh` 从上游获取。
