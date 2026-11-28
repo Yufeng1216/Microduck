@@ -75,7 +75,7 @@ Microduck/
 ├── third_party/bam/       BAM copied and ported to mjlab 1.6; stays Apache-2.0 (chapter 4)
 ├── docs/                  the tutorial, one file per stage (English *.md, Chinese *.zh-CN.md)
 ├── results/               (later) evaluation results per method
-├── assets/                (later) GIFs and charts for the README
+├── assets/                the README cover and GIFs (scripts/make_hero.py, scripts/render_motion.py)
 └── notes/                 personal dev log (local only, not uploaded)
 
 ~/projects/microduck_ws/   (inside WSL, created by setup.sh)

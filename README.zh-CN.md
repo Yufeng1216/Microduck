@@ -1,6 +1,8 @@
 <div align="center">
 
-# Microduck：MLP + PPO vs MLP + SuperMimic
+<img src="assets/hero.webp" alt="Microduck：PPO vs SuperMimic，无模型强化学习 vs 可微世界模型，基于 BAM 舵机模型" width="100%" />
+
+<br />
 
 [English](README.md) · **简体中文**
 
@@ -9,20 +11,30 @@
 ![Python](https://img.shields.io/badge/Python-3.12_%7C_3.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-CUDA-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
 ![WSL2](https://img.shields.io/badge/Windows_11-WSL2-0078D4?style=flat-square&logo=windows&logoColor=white)
+![GPU](https://img.shields.io/badge/GPU-RTX_3070_Laptop_8_GB-76B900?style=flat-square&logo=nvidia&logoColor=white)
 
 </div>
 
 在一只 800 g、25 cm 高的双足鸭子机器人 **[Microduck](https://github.com/pollen-robotics/microduck)**（Pollen Robotics）上，
-对比两种训练同一个 MLP 策略的方法：
+对比两种训练 MLP 策略的方法：
 
 - **PPO**：无模型强化学习，在 GPU 仿真器里大量试错。
 - **[SuperMimic](https://supermimic.github.io)**：先学一个可微的世界模型，再在世界模型里用解析梯度训练策略。
 
-两种方法用**同一只鸭子、同一个舵机模型（BAM M6，按真实 XL330 舵机测出来的）、同一个任务**。
+两种方法训练**同一个动作跟踪任务，用同一个舵机模型（BAM M6，按真实 XL330 舵机测出来的）和同一个版本的仿真器**，训练配置各用官方的。
 训练完都导出成 ONNX，放到**标准 CPU 版 MuJoCo** 里用同一套指标评测（sim2sim）。
 全程在一台 RTX 3070 笔记本上完成，云端算力预算不超过 $20。
 
-> **状态：** 🔄 进行中。已完成：环境、PPO 行走基线、SuperMimic 显存实测、BAM 移植到 mjlab 1.6。两种方法共用的 Microduck 跟踪任务和动作库（21 段）也已完成。没开始：两种方法的正式训练、评测。
+**任务：** 跟着参考动作做：前进、后退、侧移、原地转向、边走边转。
+**动作库：** 21 段 × 12 秒，用 Pollen 官方的走路策略在仿真里录的（[docs/06](docs/06_motion_library.zh-CN.md)）。
+
+| 前进 | 侧移 | 原地转向 | 边走边转 |
+|---|---|---|---|
+| ![前进](assets/ref_fwd.gif) | ![侧移](assets/ref_left.gif) | ![原地转向](assets/ref_turn_left.gif) | ![边走边转](assets/ref_fwd_turn_left.gif) |
+
+<sub>动作库里的参考动作，在 MuJoCo 里按真实速度回放。这是两种方法要学着跟踪的东西；训练完以后，这里换成它们自己的表现。</sub>
+
+> **状态：** 🔄 训练中。已完成：环境、BAM 移植到 mjlab 1.6、两种方法共用的跟踪任务和动作库。正在跑：PPO（官方 30,000 次迭代），然后 SuperMimic（训到跟踪误差不再下降）。没开始：评测。
 
 ## 工作原理
 
@@ -47,7 +59,7 @@ src/             我们自己的代码：mjlab 1.6 上的 Microduck 跟踪任务
 third_party/bam/ 移植到 mjlab 1.6 的 BAM（Apache-2.0，改动见它的 README）
 docs/            教程，一个阶段一个文件（英文 *.md，中文 *.zh-CN.md）
 results/         （后续）每种方法的评测结果
-assets/          （后续）本页用的 GIF 和图
+assets/          封面（scripts/make_hero.py 生成）和 GIF（scripts/render_motion.py 生成）
 ```
 
 上游仓库（microduck_rl、supermimic、mjlab_research）由 `scripts/setup.sh` 克隆到 WSL 里的 `~/projects/microduck_ws/`，固定到具体提交（[项目导读](docs/how_this_repo_works.zh-CN.md) §2）。
@@ -94,3 +106,4 @@ Linux 和工具不熟的话，先看 [项目导读](docs/how_this_repo_works.zh-
 那是修改过的 BAM 副本，仍然是 Apache-2.0（改了什么见[它的 README](third_party/bam/README.md)）。
 上游的 [microduck_rl](https://github.com/pollen-robotics/microduck_rl)、[supermimic](https://github.com/HybridRobotics/supermimic)、[BAM](https://github.com/Rhoban/bam) 都是 Apache-2.0；
 Microduck 的 3D 模型文件是 CC BY-NC-SA 4.0，本仓库不包含这些文件，由 `setup.sh` 从上游获取。
+`assets/` 里的封面和 GIF 是这个 3D 模型（作者 Pollen Robotics）的渲染图，所以也是 CC BY-NC-SA 4.0，不是 MIT。
