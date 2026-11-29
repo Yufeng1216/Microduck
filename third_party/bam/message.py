@@ -12,7 +12,7 @@ import os
 
 try:
     from colorama import Fore, Back, Style
-except ImportError:  # Microduck port: colorama is not in the SuperMimic env; print uncolored.
+except ImportError:  # Microduck port: colorama is not in the mjlab_research env; print uncolored.
     class _NoColor:
         def __getattr__(self, name):
             return ""

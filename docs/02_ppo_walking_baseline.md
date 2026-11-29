@@ -7,13 +7,13 @@ Before: [chapter 0](00_environment.md) (environment installed) and [chapter 1](0
 
 ## 1. Why walking first
 
-The benchmark itself compares **motion tracking**: give the duck a reference motion and see which method follows it more closely (chapter 5).
+The main task of this project is **motion tracking**: give the duck a reference motion and have it follow as closely as possible (chapter 4).
 Tracking needs reference motions, and there is no motion-capture data for the duck. So:
 
 1. Train a walking policy with PPO (**this chapter**).
 2. Let it walk at different speeds in simulation and record every frame of its pose: those are the reference motions (a later chapter).
 
-This policy is not part of the final comparison; it is **the tool that makes the data**.
+This policy is not the main result; it is **the tool that makes the data**.
 PS: it is also a check. If the official walking task does not train, something is wrong with the setup and nothing later will work.
 
 ## 2. The task
@@ -99,7 +99,7 @@ cd ~/projects/microduck_ws/microduck_rl
 uv run tensorboard --logdir logs/rsl_rl
 ```
 
-Open <http://localhost:6006> in a Windows browser. Chapter 1 §8 explains each curve.
+Open <http://localhost:6006> in a Windows browser. Chapter 1 §7 explains each curve.
 
 ## 7. Pitfalls
 
@@ -111,5 +111,5 @@ Open <http://localhost:6006> in a Windows browser. Chapter 1 §8 explains each c
 
 ## Next
 
-We have a walking policy. The next step would be recording reference motions with it, but first there is a problem: SuperMimic only runs on the newer mjlab 1.6, and BAM only supports the older one.
-[Chapter 3](03_supermimic_and_memory.md) first explains what SuperMimic is and how it fits on an 8 GB GPU.
+We have a walking policy. The tracking task is built on the newer mjlab 1.6, and BAM only supports 1.3.
+[Chapter 3](03_bam_port.md) moves BAM over first.

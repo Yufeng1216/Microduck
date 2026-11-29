@@ -1,0 +1,113 @@
+{
+  "model": "/home/yufeng/projects/microduck_ws/runs/rsl_rl/microduck_tracking/2026-11-28_06-02-02_ppo_tracking/model_29999.pt",
+  "conditions": [
+    {
+      "group": "baseline",
+      "condition": "evaluation setting (docs/07)",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.004314979072660208,
+      "error_joint_pos": 0.158761665225029,
+      "error_anchor_pos": 0.025287041440606117
+    },
+    {
+      "group": "pushes",
+      "condition": "training pushes x1",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.004854076076298952,
+      "error_joint_pos": 0.19049444794654846,
+      "error_anchor_pos": 0.02685951627790928
+    },
+    {
+      "group": "pushes",
+      "condition": "training pushes x2",
+      "success": 0.8452380952380952,
+      "survived_s": 11.070476190476194,
+      "error_body_pos": 0.00647065881639719,
+      "error_joint_pos": 0.30171656608581543,
+      "error_anchor_pos": 0.047117672860622406
+    },
+    {
+      "group": "pushes",
+      "condition": "training pushes x3",
+      "success": 0.39285714285714285,
+      "survived_s": 8.341904761904763,
+      "error_body_pos": 0.008291195146739483,
+      "error_joint_pos": 0.40765291452407837,
+      "error_anchor_pos": 0.06304319202899933
+    },
+    {
+      "group": "foot friction",
+      "condition": "0.7 (training low end)",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.0042462763376533985,
+      "error_joint_pos": 0.15752173960208893,
+      "error_anchor_pos": 0.025428473949432373
+    },
+    {
+      "group": "foot friction",
+      "condition": "1.3 (training high end)",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.0043960558250546455,
+      "error_joint_pos": 0.16053816676139832,
+      "error_anchor_pos": 0.02608625404536724
+    },
+    {
+      "group": "foot friction",
+      "condition": "0.4 (below training)",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.004476126283407211,
+      "error_joint_pos": 0.16846853494644165,
+      "error_anchor_pos": 0.03632986545562744
+    },
+    {
+      "group": "battery",
+      "condition": "6.5 V + max sag (training low end)",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.0045015085488557816,
+      "error_joint_pos": 0.1962217092514038,
+      "error_anchor_pos": 0.025774262845516205
+    },
+    {
+      "group": "battery",
+      "condition": "8.2 V, no sag (training high end)",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.0043443478643894196,
+      "error_joint_pos": 0.14891298115253448,
+      "error_anchor_pos": 0.026845630258321762
+    },
+    {
+      "group": "command delay",
+      "condition": "6 steps (training max)",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.00432596867904067,
+      "error_joint_pos": 0.15650349855422974,
+      "error_anchor_pos": 0.029612595215439796
+    },
+    {
+      "group": "command delay",
+      "condition": "9 steps",
+      "success": 1.0,
+      "survived_s": 11.980000000000004,
+      "error_body_pos": 0.004879327956587076,
+      "error_joint_pos": 0.19345763325691223,
+      "error_anchor_pos": 0.047641340643167496
+    },
+    {
+      "group": "command delay",
+      "condition": "12 steps",
+      "success": 0.6904761904761905,
+      "survived_s": 9.290000000000001,
+      "error_body_pos": 0.009012507274746895,
+      "error_joint_pos": 0.45884841680526733,
+      "error_anchor_pos": 0.06783048808574677
+    }
+  ]
+}

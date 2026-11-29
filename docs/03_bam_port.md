@@ -1,6 +1,6 @@
-# 04 · Moving the BAM servo model to mjlab 1.6
+# 03 · Moving the BAM servo model to mjlab 1.6
 
-**English** · [简体中文](04_bam_port.zh-CN.md)
+**English** · [简体中文](03_bam_port.zh-CN.md)
 
 This chapter covers why BAM had to move, what was changed, and how we know the moved version computes the same thing as the original.
 Before: [chapter 1](01_rl_basics.md) §6 (what BAM is).
@@ -10,17 +10,17 @@ Before: [chapter 1](01_rl_basics.md) §6 (what BAM is).
 | | Requires |
 |---|---|
 | The official BAM package (`better-actuator-models`) | Python **< 3.13**, mjlab **< 1.4**, mujoco < 3.8 |
-| SuperMimic | Python **3.13**, mjlab_research **1.6**, mujoco 4.0 |
+| mjlab_research, used by the tracking task | mjlab **1.6**, mujoco 4.0 |
 
 They can't live in one environment (that's why [chapter 0](00_environment.md) has two).
-But both methods must use BAM M6 servos, so SuperMimic's side needs BAM too.
+But all training must use BAM M6 servos, so the 1.6 side needs BAM too.
 
 Options:
 
 | Option | Problem |
 |---|---|
-| Downgrade SuperMimic to mjlab 1.3 | SuperMimic uses many 1.6 features; a huge change |
-| Skip BAM and give SuperMimic plain PD servos | different servos on each side: an unfair comparison |
+| Downgrade the tracking task to mjlab 1.3 | the 1.6 tracking task and trainer changed a lot; it would be a rewrite |
+| Use plain PD servos on 1.6 | different servos from the walking task, and against the BAM-only requirement |
 | **Copy BAM's source and make it run on 1.6** ✅ | must prove it then computes the same as the original |
 
 ## 2. Approach: copy only what simulation needs
@@ -39,7 +39,7 @@ It is not installed; the folder is added to Python's search path instead:
 PYTHONPATH=/mnt/d/桌面/Microduck/third_party uv run python ...
 ```
 
-Then `import bam` finds our copy. `scripts/train_supermimic.sh` sets this already.
+Then `import bam` finds our copy. `scripts/train_ppo_tracking.sh` sets this already.
 
 PS: `PYTHONPATH` is an environment variable telling Python "besides installed packages, also look for modules in these folders".
 
@@ -51,7 +51,7 @@ First, every mjlab interface BAM uses was compared between 1.3 and 1.6 (class na
 |---|---|---|
 | 1 | `RecomputeLevel.set_const` → `mujoco_warp.SetConstGroup.ALL` | the enum is gone in 1.6; only the testbench uses it |
 | 2 | the `compute()` call made at an environment reset **no longer changes any state** | see below |
-| 3 | colorama (colored terminal output) in `message.py` made optional | not installed in the SuperMimic env |
+| 3 | colorama (colored terminal output) in `message.py` made optional | not installed in the mjlab_research env |
 
 ### Why change 2 matters most
 
@@ -99,15 +99,15 @@ With the XL330 default of 400 the arm swings up to 2.5 rad and torque hits its 0
 ### 4.2 Reset test
 
 ```bash
-cd ~/projects/microduck_ws/supermimic
-PYTHONPATH=/mnt/d/桌面/Microduck/third_party uv run python /mnt/d/桌面/Microduck/scripts/bam_port/check_reset_path.py
+source /mnt/d/桌面/Microduck/scripts/env.sh
+PYTHONPATH=$MICRODUCK_REPO/third_party $PY16 $MICRODUCK_REPO/scripts/bam_port/check_reset_path.py
 ```
 
 Of 4 ducks, only number 1 is reset; it checks that not one value of the other 3 ducks' friction and voltage-drop state changed. Result: `PASS`.
 
 ### 4.3 On the whole duck
 
-While writing chapter 5's tracking task, the two were compared again on the full duck: all-zero actions (targets fixed at the standing pose), watching how the joints sag and when it falls:
+While writing chapter 4's tracking task, the two were compared again on the full duck: all-zero actions (targets fixed at the standing pose), watching how the joints sag and when it falls:
 
 | | Joint error at 0.24 s | at 0.48 s | Falls at |
 |---|---|---|---|
@@ -128,4 +128,4 @@ The same.
 
 ## Next
 
-Both sides now have BAM. [Chapter 5](05_tracking_task.md) writes the motion-tracking task both methods share.
+mjlab 1.6 now has BAM. [Chapter 4](04_tracking_task.md) writes the motion-tracking task.

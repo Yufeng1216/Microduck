@@ -1,6 +1,6 @@
-# 04 · 把 BAM 舵机模型搬到 mjlab 1.6
+# 03 · 把 BAM 舵机模型搬到 mjlab 1.6
 
-[English](04_bam_port.md) · **简体中文**
+[English](03_bam_port.md) · **简体中文**
 
 这一章讲：为什么要搬、搬的时候改了什么、怎么证明搬过去以后算出来的东西和原版一样。
 前置：[第 1 章](01_rl_basics.zh-CN.md) §6（BAM 是什么）。
@@ -10,17 +10,17 @@
 | | 要求 |
 |---|---|
 | BAM 官方包（`better-actuator-models`） | Python **< 3.13**，mjlab **< 1.4**，mujoco < 3.8 |
-| SuperMimic | Python **3.13**，mjlab_research **1.6**，mujoco 4.0 |
+| 跟踪任务用的 mjlab_research | mjlab **1.6**，mujoco 4.0 |
 
 两者装不进同一个环境（[第 0 章](00_environment.zh-CN.md)里两套环境就是这么来的）。
-可是要求"两种方法都用 BAM M6 舵机"，所以 SuperMimic 那边也必须有 BAM。
+可是要求"所有训练都用 BAM M6 舵机"，所以 1.6 那边也必须有 BAM。
 
 可选的办法：
 
 | 办法 | 问题 |
 |---|---|
-| 把 SuperMimic 降级到 mjlab 1.3 | SuperMimic 用了很多 1.6 的新功能，改动量巨大 |
-| 不用 BAM，SuperMimic 用普通 PD 舵机 | 两边舵机不一样，对比就不公平了 |
+| 把跟踪任务降级到 mjlab 1.3 | 1.6 的跟踪任务和训练器改动很多，降级等于重写 |
+| 1.6 上不用 BAM，用普通 PD 舵机 | 和走路任务的舵机不一样，也违背"只用 BAM"的要求 |
 | **把 BAM 的源码拷过来，改成能在 1.6 上跑** ✅ | 要证明改完以后算得和原版一样 |
 
 ## 2. 做法：只拷仿真需要的部分
@@ -39,7 +39,7 @@ BAM 是纯 Python 写的，许可证是 Apache-2.0，允许复制和修改，前
 PYTHONPATH=/mnt/d/桌面/Microduck/third_party uv run python ...
 ```
 
-这样 `import bam` 就会找到我们这份。`scripts/train_supermimic.sh` 已经自动设好了。
+这样 `import bam` 就会找到我们这份。`scripts/train_ppo_tracking.sh` 已经自动设好了。
 
 PS：`PYTHONPATH` 是一个环境变量，告诉 Python "除了已安装的包，还去这些文件夹里找模块"。
 
@@ -51,7 +51,7 @@ PS：`PYTHONPATH` 是一个环境变量，告诉 Python "除了已安装的包�
 |---|---|---|
 | 1 | `RecomputeLevel.set_const` → `mujoco_warp.SetConstGroup.ALL` | 1.6 删了这个枚举。只在测试台里用到 |
 | 2 | 环境重置时调用的 `compute()` **不再改任何状态** | 见下面 |
-| 3 | `message.py` 里的 colorama（终端彩色输出）改成可选 | SuperMimic 环境里没装 |
+| 3 | `message.py` 里的 colorama（终端彩色输出）改成可选 | mjlab_research 环境里没装 |
 
 ### 第 2 处为什么最重要
 
@@ -99,15 +99,15 @@ PS：第一次测的时候我把舵机增益设成了 32（那是另一种舵机
 ### 4.2 重置测试
 
 ```bash
-cd ~/projects/microduck_ws/supermimic
-PYTHONPATH=/mnt/d/桌面/Microduck/third_party uv run python /mnt/d/桌面/Microduck/scripts/bam_port/check_reset_path.py
+source /mnt/d/桌面/Microduck/scripts/env.sh
+PYTHONPATH=$MICRODUCK_REPO/third_party $PY16 $MICRODUCK_REPO/scripts/bam_port/check_reset_path.py
 ```
 
 4 只鸭子里只重置 1 号，检查另外 3 只的摩擦和压降状态是不是一个数都没变。结果：`PASS`。
 
 ### 4.3 整只鸭子上的对比
 
-写第 5 章的跟踪任务时，又在整只鸭子上对比了一次：动作全给 0（目标角度一直是站姿），看关节怎么"塌"、多久倒：
+写第 4 章的跟踪任务时，又在整只鸭子上对比了一次：动作全给 0（目标角度一直是站姿），看关节怎么"塌"、多久倒：
 
 | | 0.24 秒时关节误差 | 0.48 秒 | 倒下的时间 |
 |---|---|---|---|
@@ -128,4 +128,4 @@ PYTHONPATH=/mnt/d/桌面/Microduck/third_party uv run python /mnt/d/桌面/Micro
 
 ## 下一步
 
-两边都有 BAM 了。[第 5 章](05_tracking_task.zh-CN.md)写两种方法共用的动作跟踪任务。
+mjlab 1.6 上也有 BAM 了。[第 4 章](04_tracking_task.zh-CN.md)写动作跟踪任务。

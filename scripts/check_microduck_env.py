@@ -11,7 +11,7 @@ import sys
 
 import torch
 
-import microduck_bench.supermimic_task  # noqa: F401  (registers the tasks)
+import microduck_bench.tasks  # noqa: F401  (registers the task)
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.registry import load_env_cfg
 

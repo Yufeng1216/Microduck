@@ -1,9 +1,9 @@
-# 05 · The motion-tracking task: the exam both methods take
+# 04 · The motion-tracking task: have the duck copy a reference motion
 
-**English** · [简体中文](05_tracking_task.zh-CN.md)
+**English** · [简体中文](04_tracking_task.zh-CN.md)
 
-This chapter writes the "exam" itself: give the duck a reference motion and have it copy it in simulation. PPO and SuperMimic both train and are scored on this task.
-Before: [chapter 1](01_rl_basics.md) (rewards, episodes), [chapter 4](04_bam_port.md) (why 1.6 has BAM too).
+This chapter writes the task itself: give the duck a reference motion and have it copy it in simulation. PPO is trained and scored on this task in the following chapters.
+Before: [chapter 1](01_rl_basics.md) (rewards, episodes), [chapter 3](03_bam_port.md) (why 1.6 has BAM too).
 
 ## 1. What a tracking task is
 
@@ -19,11 +19,11 @@ In a tracking task the command is a whole **reference motion**: where the body i
 
 The last row is called **reference state initialization**. It lets the policy practise any part of a motion, instead of always starting from the beginning.
 
-Why does the benchmark compare tracking? SuperMimic is a motion-tracking method; comparing on the task it was built for is fair.
+Why tracking rather than just walking? Tracking is a general interface: the same policy does different things given different reference motions, with no reward designed per motion.
 
 ## 2. From G1 to the duck
 
-mjlab 1.6 ships a tracking task for the G1 humanoid (a re-implementation of BeyondMimic), and SuperMimic is built on it.
+mjlab 1.6 ships a tracking task for the G1 humanoid (a re-implementation of BeyondMimic).
 We follow it and swap the robot for the duck:
 
 | What changes | G1 | Duck |
@@ -60,21 +60,16 @@ Each changed number is commented in `src/microduck_bench/tracking.py` with G1's 
 | Joint encoder offset | ±0.015 rad |
 | BAM: battery voltage, voltage drop under load, command delay | 6.5–8.2 V, 0–0.2 V/Nm, 3–6 physics steps (part of the servo config, always on) |
 
-The first three are also passed to SuperMimic's world model as context (it knows how slippery this duck's feet are).
+## 3. What the policy sees
 
-## 3. One task, two versions
+| | Content |
+|---|---|
+| Actor input (85 numbers) | the reference's current frame: joint angles and speeds (28) + the reference body position/orientation relative to the duck (3 + 6) + IMU linear and angular velocity (6) + joint angles/speeds (28) + last action (14) |
+| Critic input (166 numbers) | everything the actor sees + position and orientation of the 9 body parts relative to the root (training only; chapter 1 §3.2, asymmetric actor-critic) |
+| Action | 14 servo target angles (relative to the standing pose, scale 1.0 as in microduck_rl) |
+| Pushes | a random push every 1–3 s (training) |
 
-Both methods train on **the same task definition**; they differ only in what the policy sees, following each method's official setup:
-
-| | PPO: `Mjlab-Tracking-Flat-Microduck` | SuperMimic: `SuperMimic-GenCoord-Microduck` |
-|---|---|---|
-| Policy input | 85 numbers: reference motion + body pose relative to the reference + IMU + joints + last action | **48 numbers**: gravity direction, angular velocity, joint angles/speeds, last action (all measurable on the real robot); the reference is a separate `goal` (next 10 frames, 370 numbers) |
-| What the world model predicts | — | `full_state`, 41 numbers: body position (3), orientation (4), joint angles (14), body velocities (6), joint speeds (14) |
-| Action | 14 servo target angles | same |
-| Pushes | yes (a random push every 1–3 s) | no (removed upstream as well) |
-| Joint-limit penalty | −10 | −2 (SuperMimic's value) |
-
-PS: PPO tracking **also trains on mjlab 1.6**, not on microduck_rl's 1.3. That way both methods share the simulator version, the task definition and BAM, and only "how it learns" differs. mjlab 1.6 includes a PPO tracking trainer.
+PS: the tracking task trains on mjlab 1.6 rather than microduck_rl's 1.3: 1.6 ships the latest BeyondMimic tracking task and its PPO trainer. The price is moving BAM over (chapter 3).
 
 ## 4. Code
 
@@ -82,17 +77,17 @@ PS: PPO tracking **also trains on mjlab 1.6**, not on microduck_rl's 1.3. That w
 |---|---|
 | `src/microduck_bench/robot.py` | the duck with BAM servos; mirrors microduck_rl's `MICRODUCK_WALK_ROBOT_CFG` |
 | `src/microduck_bench/tracking.py` | the tracking task, and PPO's hyperparameters (same as G1, 512-256-128) |
-| `src/microduck_bench/supermimic_task.py` | registers both versions of the task |
+| `src/microduck_bench/tasks.py` | registers the task with mjlab as `Mjlab-Tracking-Flat-Microduck` |
 | `scripts/make_test_motion.py` | makes a test motion: stand and nod slowly (±0.25 rad, 4 s period), 10 s |
 | `scripts/check_microduck_env.py` | builds the env and steps it for 3 s without training; finds config mistakes in seconds |
-| `scripts/train_supermimic.sh` | SuperMimic training entry point (chapter 3's local settings included) |
+| `scripts/train_ppo_tracking.sh` | PPO training entry point: `smoke` / `full`, with `--resume` (chapter 6) |
 
 PS: why does the task code live in this repo's `src/` instead of a modified upstream? Upstream code is untouched; every change is in our own files, so it is clear who wrote what.
-`train_supermimic.py` only imports our task (registering it with mjlab) and then calls SuperMimic's own train script.
+`train_ppo_tracking.py` only imports our task (registering it with mjlab) and then calls mjlab's own train script.
 
 ## 5. The motion file `motion.npz`
 
-mjlab's tracking task and SuperMimic read the same format:
+The format mjlab's tracking task reads:
 
 | Field | Shape | Meaning |
 |---|---|---|
@@ -103,12 +98,11 @@ mjlab's tracking task and SuperMimic read the same format:
 | `joint_names` | (14,) | joint names, in the robot model's order |
 | `fps` | scalar | frames per second (we use 50) |
 
-For now there is only a **test motion** (standing and nodding), just to check the pipeline runs. The real motion library is in [chapter 6](06_motion_library.md).
+For now there is only a **test motion** (standing and nodding), just to check the pipeline runs. The real motion library is in [chapter 5](05_motion_library.md).
 
 ```bash
-cd ~/projects/microduck_ws/supermimic
-PYTHONPATH=/mnt/d/桌面/Microduck/src:/mnt/d/桌面/Microduck/third_party \
-  uv run python /mnt/d/桌面/Microduck/scripts/make_test_motion.py ~/projects/microduck_ws/data/microduck_stand_nod.npz
+source /mnt/d/桌面/Microduck/scripts/env.sh
+$PY16 $MICRODUCK_REPO/scripts/make_test_motion.py ~/projects/microduck_ws/data/microduck_stand_nod.npz
 ```
 
 The standing height is computed: pose the duck, then lower it until the soles just touch the ground (0.1189 m).
@@ -116,50 +110,34 @@ The standing height is computed: pose the duck, then lower it until the soles ju
 ## 6. Check first, then train
 
 ```bash
-cd ~/projects/microduck_ws/supermimic
-export PYTHONPATH=/mnt/d/桌面/Microduck/src:/mnt/d/桌面/Microduck/third_party
-uv run python /mnt/d/桌面/Microduck/scripts/check_microduck_env.py Mjlab-Tracking-Flat-Microduck ~/projects/microduck_ws/data/microduck_stand_nod.npz
-uv run python /mnt/d/桌面/Microduck/scripts/check_microduck_env.py SuperMimic-GenCoord-Microduck ~/projects/microduck_ws/data/microduck_stand_nod.npz
+source /mnt/d/桌面/Microduck/scripts/env.sh
+export PYTHONPATH=$MICRODUCK_REPO/src:$MICRODUCK_REPO/third_party
+$PY16 $MICRODUCK_REPO/scripts/check_microduck_env.py Mjlab-Tracking-Flat-Microduck ~/projects/microduck_ws/data/microduck_stand_nod.npz
 ```
 
 It prints the size of each observation group, steps 3 s with all-zero actions, and reports the body height and how often each termination fired.
 
 PS: **with all-zero actions the duck falls, and that is expected.** Zero actions keep the targets at the standing pose, but the XL330 at gain 200 is soft: a fixed target can't hold the body up, the joints sag slowly and it falls after 1–2 s.
-The original (microduck_rl, mjlab 1.3) does the same (chapter 4 §4.3). Standing needs the policy to balance actively, which is what training is for.
+The original (microduck_rl, mjlab 1.3) does the same (chapter 3 §4.3). Standing needs the policy to balance actively, which is what training is for.
 
 PS: after falling the body height goes negative (below the floor), because `robot_walk.xml` gives only the soles collision shapes.
 microduck_rl's walking task is the same; a fall ends the episode at once, so training isn't affected.
 
-Then a short SuperMimic run to check the whole pipeline:
+Then a smoke run (64 ducks × 5 iterations, ~2 minutes) checks the chain "build env → simulate → reward → PPO update → save checkpoint":
 
 ```bash
-bash scripts/train_supermimic.sh ~/projects/microduck_ws/data/microduck_stand_nod.npz --runner.max-iterations 2000
+bash scripts/train_ppo_tracking.sh smoke
 ```
-
-PS: SuperMimic's `max-iterations` counts **simulation steps**, and the log prints every 10 steps, so 2000 steps print 200 times (`Learning iteration N/200`).
-
-The first smoke run (2048 ducks, the stand-and-nod test motion, RTX 3070 Laptop):
-
-| Item | 1st print | 200th print |
-|---|---|---|
-| Simulation steps so far | 23k | 4.08 M |
-| World-model prediction error `Loss/state` | 2.12 | **0.055** |
-| Time per 10 steps | 384 s (the first one compiles) | 3.8 s (collect 0.5 + world model 1.4 + policy 1.9) |
-| Total time | | 18 min 39 s |
-
-What it shows: **the whole pipeline runs**, and the world model is learning (error down ~40x).
-What it doesn't show yet: whether the policy is any good. 4 M steps is only the start even for SuperMimic, episodes still often end with "body too low", and the test motion is just standing and nodding. Real results come from training on the actual motion library.
 
 ## 7. Pitfalls
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `CollisionCfg.__init__() missing 2 required positional arguments: 'contype' and 'conaffinity'` | both defaulted to 1 in mjlab 1.3 and are required in 1.6 | write `contype=1, conaffinity=1` (same behaviour) |
-| `AttributeError: 'float' object has no attribute 'to'` when SuperMimic starts | SuperMimic expects the action scale as a per-joint tensor (as G1 sets it); the duck copied microduck_rl's plain `1.0` | write `{".*": 1.0}`: 1.0 for every joint, same meaning |
 | With zero actions, 25 "falls" in 3 s across 8 envs | not a bug: soft servos, balance must come from the policy (§6) | nothing |
 | No log output for a long time on the first run | GPU code is compiling, ~4 minutes | wait |
 
 ## Next
 
-- Record the real motion library (walking clips at different speeds and turns): [chapter 6](06_motion_library.md).
-- Train both methods on this task.
+- Record the real motion library (walking clips at different speeds and turns): [chapter 5](05_motion_library.md).
+- Train PPO on this task: [chapter 6](06_training.md).

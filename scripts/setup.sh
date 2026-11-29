@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup inside WSL: clone the three upstream repos at the pinned
+# One-time setup inside WSL: clone the two upstream repos at the pinned
 # commits and install both Python environments.
 #   bash scripts/setup.sh
 # Safe to re-run: existing clones are kept and only checked out to the pin.
@@ -24,17 +24,16 @@ clone_at() {  # clone_at <dir> <url> <commit>
 }
 
 clone_at microduck_rl   https://github.com/pollen-robotics/microduck_rl     "$PIN_MICRODUCK_RL"
-clone_at supermimic     https://github.com/HybridRobotics/supermimic       "$PIN_SUPERMIMIC"
 clone_at mjlab_research https://github.com/HybridRobotics/mjlab_research   "$PIN_MJLAB_RESEARCH"
 
-# Two separate environments: microduck_rl needs Python 3.12 / mjlab 1.3.0 (BAM pins it),
-# SuperMimic needs Python 3.13 / mjlab 1.6.0 from ../mjlab_research.
+# Two separate environments: microduck_rl needs Python 3.12 / mjlab 1.3.0 (BAM pins it;
+# the walking baseline), the tracking task needs mjlab 1.6.0 (mjlab_research, CUDA 13 torch).
 echo ">>> uv sync microduck_rl (Python 3.12)"
 (cd microduck_rl && uv sync)
-echo ">>> uv sync supermimic (Python 3.13)"
-(cd supermimic && uv sync)
+echo ">>> uv sync mjlab_research (mjlab 1.6, torch cu130)"
+(cd mjlab_research && uv sync --extra cu130)
 
 echo ">>> checking GPU access from both environments"
 (cd microduck_rl && uv run python -c "import torch, mjlab; print('microduck_rl:', torch.__version__, 'CUDA', torch.cuda.is_available())")
-(cd supermimic   && uv run python -c "import torch, mjlab, supermimic; print('supermimic:  ', torch.__version__, 'CUDA', torch.cuda.is_available())")
+"$PY16" -c "import torch, mjlab; print('mjlab 1.6:   ', torch.__version__, 'CUDA', torch.cuda.is_available())"
 echo ">>> done. Next: bash scripts/train_ppo.sh smoke"
