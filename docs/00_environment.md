@@ -92,10 +92,10 @@ The two sides need conflicting versions, so they can't share one environment:
 |---|---|---|
 | Python | 3.12 | 3.13 |
 | mjlab | 1.3.0 (PyPI) | 1.6.0 (`../mjlab_research`) |
-| mujoco | 3.7 | 4.0.1 |
+| mujoco | 3.10 | 4.0.1 |
 | torch | 2.9.1 | 2.14.0 (cu130) |
 
-The blocker is **BAM** (the servo model, chapter 1 §6): its package metadata hard-codes `Python<3.13`, `mjlab<1.4`, `mujoco<3.8`, while the tracking task's mjlab 1.6 needs exactly the newer versions.
+The blocker is **BAM** (the servo model, chapter 1 §6): its package metadata hard-codes `Python<3.13`, and its mjlab interface (the `[mjlab]` extra) also requires `mjlab<1.4`, `mujoco<3.8`, while the tracking task's mjlab 1.6 needs exactly the newer versions.
 -> So each environment lives in its own folder with its own `.venv/`.
 
 PS: the two are used differently. microduck_rl through `uv run` (which picks the current folder's environment); mjlab_research by calling `mjlab_research/.venv/bin/python` directly (`$PY16` in `scripts/env.sh`). Why: its PyTorch is installed with `uv sync --extra cu130`, and `uv run` would re-sync to the default and swap it.

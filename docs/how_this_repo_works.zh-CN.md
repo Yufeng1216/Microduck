@@ -14,7 +14,7 @@
 ③ 在 mjlab 1.6 上写鸭子的 tracking 任务                       第 4 章
 ④ 用 Pollen 官方的走路策略在仿真里走，录成 21 段参考动作      第 5 章
 ⑤ 用 PPO 在 tracking 任务上训 3 万次迭代                      第 6 章
-⑥ 逐段评测、GIF、鲁棒性                                      第 7 章
+⑥ 逐段评测、GIF、鲁棒性、sim2sim                             第 7 章
 ```
 
 PS: 训练和评测都在 GPU 仿真器（MuJoCo Warp）里做，所有仿真里的舵机都是 BAM M6。
@@ -60,14 +60,15 @@ Microduck/
 │   ├── evaluate.sh / .py           逐段评测（第 7 章）
 │   ├── render_policy.sh / .py      录策略的实际运行，做成 README 的 GIF（第 7 章）
 │   ├── robustness.sh / .py         鲁棒性测试：推搡、摩擦、电池、延迟逐项加大（第 7 章）
+│   ├── sim2sim.sh / sim2sim_gpu.py / sim2sim.py  sim2sim：换到 CPU 上的标准 MuJoCo + 原版 BAM 跑同一个策略（第 7 章）
 │   └── render_motion.py / make_hero.py  渲染 GIF 和封面
 ├── src/microduck_bench/   我们在 mjlab 1.6 上写的代码（第 4 章）
 │   ├── robot.py           鸭子 + BAM 舵机
 │   ├── tracking.py        tracking 任务
 │   └── tasks.py           把任务注册进 mjlab
 ├── third_party/bam/       复制过来、改成能在 mjlab 1.6 上跑的 BAM；仍是 Apache-2.0（第 3 章）
-├── docs/                  教程，一个阶段一个文件（英文 *.md，中文 *.zh-CN.md）
-├── results/               评测结果：ppo.json（第 7 章 §2）、robustness.json（第 7 章 §4）
+├── docs/                  教程，一个阶段一个文件（英文 *.md，中文 *.zh-CN.md）；code_walkthrough 逐段讲代码
+├── results/               评测结果：ppo.json（第 7 章 §2）、robustness.json（§4）、sim2sim.json（§5）
 ├── assets/                README 的封面、GIF 和训练曲线（scripts/ 里的脚本生成）
 └── notes/                 个人开发日志（只在本地，不上传）
 
@@ -78,6 +79,7 @@ Microduck/
 ├── runs/                  tracking 训练的 checkpoint 和 TensorBoard 日志（第 6 章）
 ├── data/motions/          动作库（21 段，第 5 章）
 ├── data/rollouts/         策略实际运行的轨迹（做 GIF 用，第 7 章）
+├── data/sim2sim/          sim2sim 的 GPU 录制（第 7 章 §5）
 ├── policies/official/     Pollen 官方的 alpha_walking.onnx（第 5 章）
 └── logs/                  我们的脚本写的日志：测速结果、训练时终端的完整输出
 ```

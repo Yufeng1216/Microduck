@@ -29,7 +29,7 @@
 
 <sub>上排是参考动作，只是把姿态一帧帧摆出来，没有物理；下排是训好的策略在物理仿真里（带 BAM 舵机）自己做出来的（[docs/07 §3](docs/07_evaluation.zh-CN.md)）。上下两排是同一段时间。</sub>
 
-> **状态：** ✅ 训练、评测、鲁棒性测试都做完了。这个项目只做复现，不做新方法。
+> **状态：** ✅ 训练、评测、鲁棒性测试、sim2sim 都做完了。这个项目只做复现，不做新方法。
 
 ## 工作原理
 
@@ -44,7 +44,7 @@ docs/02                       docs/05                    docs/03、04   docs/06 
 | **舵机模型** | XL330 的 BAM M6（电池 6.5–8.2 V 且会压降、命令延迟 3–6 步）。原版只支持 mjlab 1.3，我们把它移植到 1.6，和原版对比单摆轨迹误差 0.003° | [docs/03](docs/03_bam_port.zh-CN.md)，`third_party/bam/` |
 | **任务** | mjlab 里 G1 的 BeyondMimic tracking task，机器人换成鸭子：长度相关的数字 ×0.2，速度 ×0.4 | [docs/04](docs/04_tracking_task.zh-CN.md)，`src/microduck_bench/` |
 | **学习** | PPO（[Schulman et al., 2017](https://arxiv.org/abs/1707.06347)），MLP 512-256-128，4096 只鸭子在 GPU 上并行，用 mjlab 的官方设置 | [docs/06](docs/06_training.zh-CN.md) |
-| **测试** | 每段动作 4 只鸭子，固定随机种子：成功率、存活时间、tracking error；然后逐项加大扰动看鲁棒性 | [docs/07](docs/07_evaluation.zh-CN.md) |
+| **测试** | 每段动作 4 只鸭子，固定随机种子：成功率、存活时间、tracking error；逐项加大扰动看鲁棒性；换到 CPU 上的标准 MuJoCo 跑 ONNX（sim2sim） | [docs/07](docs/07_evaluation.zh-CN.md) |
 
 ## 结果
 
@@ -55,6 +55,8 @@ docs/02                       docs/05                    docs/03、04   docs/06 
 | **100%**（84/84） | **4.3 mm** | 0.16 rad | 2.5 cm |
 
 站着的时候只差 1.4 mm；走路、转向、侧移时 3–6 mm，大约是鸭子身高的 4%。
+
+**Sim2sim**（[docs/07 §5](docs/07_evaluation.zh-CN.md)）：把导出的 ONNX 策略放进 CPU 上的标准 MuJoCo + 原版 BAM 包里跑，21 段仍然全部不摔，身体部位误差 4.48 mm（同样条件下 GPU 是 4.20 mm）。
 
 **鲁棒性**（[docs/07 §4](docs/07_evaluation.zh-CN.md)）：推搡、地面摩擦、电池电压、命令延迟，在训练范围以内都不摔；推力或延迟到训练时的 2 倍才开始摔。
 
@@ -97,7 +99,8 @@ Linux 和这些工具不熟的话，先看[项目导读](docs/how_this_repo_work
 | 4 | Motion tracking 任务 | [docs/04_tracking_task.zh-CN.md](docs/04_tracking_task.zh-CN.md) |
 | 5 | 动作库：把走路策略录成 `motion.npz` | [docs/05_motion_library.zh-CN.md](docs/05_motion_library.zh-CN.md) |
 | 6 | 在跟踪任务上训练 PPO | [docs/06_training.zh-CN.md](docs/06_training.zh-CN.md) |
-| 7 | 逐段评测、GIF、鲁棒性 | [docs/07_evaluation.zh-CN.md](docs/07_evaluation.zh-CN.md) |
+| 7 | 逐段评测、GIF、鲁棒性、sim2sim | [docs/07_evaluation.zh-CN.md](docs/07_evaluation.zh-CN.md) |
+| – | 代码讲解（每个脚本逐段讲） | [docs/code_walkthrough.zh-CN.md](docs/code_walkthrough.zh-CN.md) |
 | – | 项目导读（每个文件是干什么的） | [docs/how_this_repo_works.zh-CN.md](docs/how_this_repo_works.zh-CN.md) |
 
 ## 硬件

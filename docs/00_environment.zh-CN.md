@@ -92,10 +92,10 @@ mjlab 1.6:    2.14.0+cu130 CUDA True
 |---|---|---|
 | Python | 3.12 | 3.13 |
 | mjlab | 1.3.0（PyPI） | 1.6.0（`../mjlab_research`） |
-| mujoco | 3.7 | 4.0.1 |
+| mujoco | 3.10 | 4.0.1 |
 | torch | 2.9.1 | 2.14.0（cu130） |
 
-卡住的是 **BAM**（舵机模型，见第 1 章 §6）：它的安装信息里写死了 `Python<3.13`、`mjlab<1.4`、`mujoco<3.8`，而跟踪任务用的 mjlab 1.6 要的正好是更新的版本。
+卡住的是 **BAM**（舵机模型，见第 1 章 §6）：它的安装信息里写死了 `Python<3.13`，它接 mjlab 的那部分（`[mjlab]` extra）还要求 `mjlab<1.4`、`mujoco<3.8`，而跟踪任务用的 mjlab 1.6 要的正好是更新的版本。
 → 所以每套环境各在自己的文件夹里，各有一个 `.venv/`，互不干扰。
 
 PS: 两套环境的用法不一样。microduck_rl 那套用 `uv run`（自动用当前文件夹的环境）；mjlab_research 那套直接调用 `mjlab_research/.venv/bin/python`（`scripts/env.sh` 里的 `$PY16`）。Why：它的 PyTorch 要用 `uv sync --extra cu130` 装，而 `uv run` 会按默认重新同步，把这个版本换掉。
