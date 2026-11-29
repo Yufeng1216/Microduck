@@ -40,7 +40,7 @@ It happened here: at iteration 11,720 the background task that had started train
 -> So after that, training is started on Windows as an independent process, tied to no terminal:
 
 ```powershell
-Start-Process -WindowStyle Hidden -FilePath "wsl.exe" -ArgumentList "-d Learning -- bash /mnt/d/桌面/Microduck/scripts/train_ppo_tracking.sh full --resume"
+Start-Process -WindowStyle Hidden -FilePath "wsl.exe" -ArgumentList "-d Ubuntu-24.04 -- bash /mnt/d/桌面/Microduck/scripts/train_ppo_tracking.sh full --resume"
 ```
 
 PS: set up power and sleep beforehand too (chapter 0 §8); if the laptop sleeps, training stops.

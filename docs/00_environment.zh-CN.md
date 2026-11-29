@@ -29,10 +29,10 @@ PS: WSL 里**不要**再装 NVIDIA 驱动。Windows 上装好以后，WSL 里自
 wsl -l -v
 ```
 
-能看到一个 Ubuntu 发行版、`VERSION` 是 `2` 就行（这台电脑上叫 `Learning`）。再看 WSL 里能不能看到显卡：
+能看到一个 Ubuntu 发行版、`VERSION` 是 `2` 就行。用本节最后 PS 里那条命令装的话，名字是 `Ubuntu-24.04`；名字不一样的话，把各章命令里的 `Ubuntu-24.04` 都换成你自己的。再看 WSL 里能不能看到显卡：
 
 ```powershell
-wsl -d Learning -- nvidia-smi
+wsl -d Ubuntu-24.04 -- nvidia-smi
 ```
 
 看到 `NVIDIA GeForce RTX 3070 Laptop GPU` 就说明 WSL 能用 GPU。
@@ -150,7 +150,7 @@ PS: 训练时 Windows 桌面也在用这块显卡。显存紧张的话，关掉�
 ## 10. 每次开始干活的固定流程:
 
 ```powershell
-wsl -d Learning
+wsl -d Ubuntu-24.04
 ```
 
 进去之后：

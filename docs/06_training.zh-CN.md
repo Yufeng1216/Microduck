@@ -40,7 +40,7 @@ Limit：训练如果是从某个终端或会话里启动的，那个终端被关
 → 所以之后改成在 Windows 上用独立进程启动，和任何终端都无关：
 
 ```powershell
-Start-Process -WindowStyle Hidden -FilePath "wsl.exe" -ArgumentList "-d Learning -- bash /mnt/d/桌面/Microduck/scripts/train_ppo_tracking.sh full --resume"
+Start-Process -WindowStyle Hidden -FilePath "wsl.exe" -ArgumentList "-d Ubuntu-24.04 -- bash /mnt/d/桌面/Microduck/scripts/train_ppo_tracking.sh full --resume"
 ```
 
 PS: 电源和睡眠的设置也要提前弄好（第 0 章 §8），电脑一睡，训练也会停。
