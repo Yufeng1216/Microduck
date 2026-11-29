@@ -36,7 +36,7 @@ Why not copy upstream code in: upstream keeps changing; a copy drifts away from 
 
 This repo (small text files, in git) lives at `D:\桌面\Microduck\`, which is `/mnt/d/桌面/Microduck` inside WSL; upstream repos, environments and training output live on WSL's own disk at `~/projects/microduck_ws/` (why: chapter 0 §4).
 
-PS: Windows Explorer can browse WSL's files too: type `\\wsl.localhost\Learning\home\yufeng\projects\microduck_ws` in the address bar.
+PS: Windows Explorer can browse WSL's files too: type `\\wsl.localhost\Learning\home\<your WSL user name>\projects\microduck_ws` in the address bar.
 
 ## 4. Layout:
 

@@ -21,7 +21,7 @@ from pathlib import Path
 
 from mjlab.tasks.registry import load_env_cfg
 
-from evaluate import evaluate
+from evaluate import evaluate, shown_path
 from microduck_bench.tasks import TASK
 
 
@@ -73,7 +73,7 @@ def main() -> None:
     r = rows[-1]
     print(f">>> {group:<14} {label:<36} success {r['success']:>5.0%}  body {r['error_body_pos'] * 1000:5.1f} mm  "
           f"joint {r['error_joint_pos']:.3f} rad  root {r['error_anchor_pos'] * 100:.1f} cm", flush=True)
-    out.write_text(json.dumps({"model": model, "conditions": rows}, indent=2))  # after each, in case it stops
+    out.write_text(json.dumps({"model": shown_path(model), "conditions": rows}, indent=2))  # after each, in case it stops
   print(f"wrote {out}")
 
 

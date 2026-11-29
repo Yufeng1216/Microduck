@@ -1,5 +1,5 @@
 {
-  "model": "/home/yufeng/projects/microduck_ws/runs/rsl_rl/microduck_tracking/2026-11-28_06-02-02_ppo_tracking/model_29999.pt",
+  "model": "runs/rsl_rl/microduck_tracking/2026-11-28_06-02-02_ppo_tracking/model_29999.pt",
   "conditions": [
     {
       "group": "baseline",

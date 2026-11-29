@@ -35,6 +35,14 @@ SEED = 0
 METRICS = ("error_body_pos", "error_joint_pos", "error_anchor_pos", "error_anchor_rot")
 STATE = ("root_pos", "root_quat", "root_lin_vel", "root_ang_vel", "joint_pos", "joint_vel")
 MOTIONS = os.environ.get("MOTIONS", str(Path.home() / "projects/microduck_ws/data/motions/*.npz"))
+WS = Path(os.environ.get("MICRODUCK_WS", Path.home() / "projects/microduck_ws"))
+
+
+def shown_path(path: str) -> str:
+  """The checkpoint path as written to results/*.json: relative to the workspace, so the
+  committed results don't carry this machine's home folder (user name)."""
+  p = Path(path).expanduser().resolve()
+  return str(p.relative_to(WS.resolve())) if p.is_relative_to(WS.resolve()) else p.name
 
 
 def make_env(task: str, n: int, device: str, tweak=None):
@@ -144,7 +152,7 @@ def evaluate(model: str, tweak=None, repeats: int = REPEATS, record: bool = Fals
       **{m: float(mean[m][sel].mean()) for m in METRICS},
     })
   summary = {
-    "model": model, "clips": n_clips, "repeats": repeats, "seconds": steps / 50.0,
+    "model": shown_path(model), "clips": n_clips, "repeats": repeats, "seconds": steps / 50.0,
     "success": float(ok.mean()), "survived_s": float(survived.mean()),
     **{m: float(mean[m].mean()) for m in METRICS},
   }
