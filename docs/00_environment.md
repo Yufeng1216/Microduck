@@ -29,10 +29,10 @@ In PowerShell:
 wsl -l -v
 ```
 
-An Ubuntu distro with `VERSION` `2` is all we need (on this laptop it is called `Learning`). Then check that WSL sees the GPU:
+An Ubuntu distro with `VERSION` `2` is all we need. Installed with the command in the PS at the end of this section, it is called `Ubuntu-24.04`; if yours has another name, use it wherever these tutorials say `Ubuntu-24.04`. Then check that WSL sees the GPU:
 
 ```powershell
-wsl -d Learning -- nvidia-smi
+wsl -d Ubuntu-24.04 -- nvidia-smi
 ```
 
 If it shows `NVIDIA GeForce RTX 3070 Laptop GPU`, WSL can use the GPU.
@@ -150,7 +150,7 @@ Same as the Lerobot project:
 ## 10. Routine at the start of every session:
 
 ```powershell
-wsl -d Learning
+wsl -d Ubuntu-24.04
 ```
 
 Then:

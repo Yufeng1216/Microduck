@@ -36,7 +36,7 @@ Why not copy upstream code in: upstream keeps changing; a copy drifts away from 
 
 This repo (small text files, in git) lives at `D:\桌面\Microduck\`, which is `/mnt/d/桌面/Microduck` inside WSL; upstream repos, environments and training output live on WSL's own disk at `~/projects/microduck_ws/` (why: chapter 0 §4).
 
-PS: Windows Explorer can browse WSL's files too: type `\\wsl.localhost\Learning\home\<your WSL user name>\projects\microduck_ws` in the address bar.
+PS: Windows Explorer can browse WSL's files too: type `\\wsl.localhost\Ubuntu-24.04\home\<your WSL user name>\projects\microduck_ws` in the address bar.
 
 ## 4. Layout:
 
@@ -105,7 +105,7 @@ PS: nothing under `~/projects/microduck_ws/` goes into git.
 
 | Concept | Analogy | Here |
 |---|---|---|
-| **WSL2** | a Linux computer inside Windows, sharing CPU, memory and GPU | distro `Learning`, Ubuntu 24.04 |
+| **WSL2** | a Linux computer inside Windows, sharing CPU, memory and GPU | distro `Ubuntu-24.04` (chapter 0 §2) |
 | **bash** | Linux's command line, the counterpart of PowerShell | what you're in once inside WSL |
 | **uv** and **`.venv/`** | conda + pip in one; a `.venv/` is a conda environment that lives inside the project folder | each upstream repo has its own `.venv/`; how to use them: chapter 0 §3, §5 |
 | **`--agent.max-iterations 2000`** | a command-line argument; dots mean nesting: `max_iterations` under `agent` in the config | same idea as Lerobot's `--policy.type=act` |
