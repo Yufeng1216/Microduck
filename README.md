@@ -83,6 +83,7 @@ bash scripts/record_motions.sh <policy.onnx>            # record the motion libr
 bash scripts/train_ppo_tracking.sh smoke                # smoke test, ~2 minutes
 bash scripts/train_ppo_tracking.sh full                 # PPO tracking, 30,000 iterations, ~13 h (docs/06)
 bash scripts/evaluate.sh                                # clip-by-clip evaluation -> results/ppo.json (docs/07)
+bash scripts/sim2sim.sh                                 # sim2sim: the ONNX policy in standard MuJoCo on the CPU -> results/sim2sim.json (docs/07 §5)
 ```
 
 ## Tutorial
