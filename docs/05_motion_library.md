@@ -1,9 +1,9 @@
-# 06 · Motion library: recording a walking policy as reference motions
+# 05 · Motion library: recording a walking policy as reference motions
 
-**English** · [简体中文](06_motion_library.zh-CN.md)
+**English** · [简体中文](05_motion_library.zh-CN.md)
 
-The tracking task (chapter 5) needs reference motions. This chapter has a walking policy walk at different speeds in simulation and records every frame as `motion.npz`, building a motion library.
-Before: [chapter 2](02_ppo_walking_baseline.md) (walking policy), [chapter 5](05_tracking_task.md) (the `motion.npz` format).
+The tracking task (chapter 4) needs reference motions. This chapter has a walking policy walk at different speeds in simulation and records every frame as `motion.npz`, building a motion library.
+Before: [chapter 2](02_ppo_walking_baseline.md) (walking policy), [chapter 4](04_tracking_task.md) (the `motion.npz` format).
 
 ## 1. The idea
 
@@ -35,7 +35,7 @@ mkdir -p ~/projects/microduck_ws/policies/official && cd $_
 curl -L -o alpha_walking.onnx https://huggingface.co/pollen-robotics/microduck-policies/resolve/main/alpha_walking.onnx
 ```
 
-PS: the reference motions are only the "exam questions" and take no part in the comparison, so writing them with the official policy doesn't affect fairness. If anything, they look more like the real robot's gait.
+PS: the reference motions are only the "exam questions": the result is how well our tracking policy follows them, so writing them with the official policy is fine. If anything, they look more like the real robot's gait.
 
 The ONNX file carries metadata: observation order, joint order, standing pose. The recording script **checks each against the environment** when it loads the file and stops on any mismatch:
 
@@ -107,13 +107,13 @@ In total **21 clips × 12 s ≈ 4.2 minutes**. None fell.
 ## 6. Check: does the 1.6 tracking task load it?
 
 ```bash
-cd ~/projects/microduck_ws/supermimic
-export PYTHONPATH=/mnt/d/桌面/Microduck/src:/mnt/d/桌面/Microduck/third_party
-uv run python /mnt/d/桌面/Microduck/scripts/check_microduck_env.py SuperMimic-GenCoord-Microduck "$HOME/projects/microduck_ws/data/motions/*.npz"
+source /mnt/d/桌面/Microduck/scripts/env.sh
+export PYTHONPATH=$MICRODUCK_REPO/src:$MICRODUCK_REPO/third_party
+$PY16 $MICRODUCK_REPO/scripts/check_microduck_env.py Mjlab-Tracking-Flat-Microduck "$HOME/projects/microduck_ws/data/motions/*.npz"
 ```
 
 `motion_file` may be a wildcard `*.npz`: mjlab joins all clips into one library and, during training, picks clips and start frames at random.
-Both the PPO and the SuperMimic task load all 21 clips.
+All 21 clips load.
 
 ## 7. Pitfalls
 
@@ -126,4 +126,4 @@ Both the PPO and the SuperMimic task load all 21 clips.
 
 ## Next
 
-The library is ready. Chapter 7 (not written yet): both methods train on it.
+The library is ready. [Chapter 6](06_training.md): train PPO on it.

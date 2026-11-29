@@ -4,8 +4,8 @@
 
 目标：在 Windows 11 笔记本上，通过 WSL2 装好**两套**训练环境：
 
-- microduck_rl：PPO 这一边
-- SuperMimic：世界模型这一边
+- microduck_rl（mjlab 1.3）：走路基线（第 2 章）和录动作（第 5 章）
+- mjlab_research（mjlab 1.6）：跟踪任务的训练和评测（第 3–7 章）
 
 最后跑通一次冒烟测试，并测出这台电脑的训练速度。
 
@@ -67,7 +67,7 @@ uv --version
 
 ```bash
 cd /mnt/d/桌面/Microduck     # 本仓库（WSL 里看到的 D 盘路径）
-bash scripts/setup.sh         # 克隆三个上游仓库到固定版本，装两套环境，检查 GPU
+bash scripts/setup.sh         # 克隆两个上游仓库到固定版本，装两套环境，检查 GPU
 ```
 
 `setup.sh` 做了这些事（可以反复运行，已经克隆过的不会重新下载）：
@@ -75,8 +75,7 @@ bash scripts/setup.sh         # 克隆三个上游仓库到固定版本，装两
 | 上游仓库 | 固定的提交 | 用途 |
 |---|---|---|
 | [pollen-robotics/microduck_rl](https://github.com/pollen-robotics/microduck_rl) | `0daab16`（2026-11-10） | 鸭子机器人模型、BAM 舵机、PPO 训练任务 |
-| [HybridRobotics/supermimic](https://github.com/HybridRobotics/supermimic) | `5fb9229`（2026-11-21） | SuperMimic：世界模型 + 策略训练 |
-| [HybridRobotics/mjlab_research](https://github.com/HybridRobotics/mjlab_research) | `379c55e`（2026-11-20） | SuperMimic 依赖的新版 mjlab |
+| [HybridRobotics/mjlab_research](https://github.com/HybridRobotics/mjlab_research) | `379c55e`（2026-11-20） | mjlab 1.6：BeyondMimic 跟踪任务和 PPO 训练器 |
 
 PS：版本固定到具体提交，是为了可复现。这几个仓库更新很快，一周之内接口就可能变。
 
@@ -84,23 +83,23 @@ PS：版本固定到具体提交，是为了可复现。这几个仓库更新很
 
 ```
 microduck_rl: 2.9.1+cu128 CUDA True
-supermimic:   2.15.0+cu132 CUDA True
+mjlab 1.6:    2.14.0+cu130 CUDA True
 ```
 
 ## 4. 为什么是两套环境
 
 两个项目对版本的要求是冲突的，装不进同一个环境：
 
-| | microduck_rl | SuperMimic |
+| | microduck_rl | mjlab_research |
 |---|---|---|
 | Python | 3.12 | 3.13 |
 | mjlab | 1.3.0（PyPI） | 1.6.0（`../mjlab_research`） |
 | mujoco | 3.7 | 4.0.1 |
-| torch | 2.9.1 | 2.15.0 |
+| torch | 2.9.1 | 2.14.0（cu130） |
 
 卡住的地方是 **BAM**（舵机模型，见 [docs/01](01_rl_basics.zh-CN.md) §6）。它的安装信息里写死了 `Python<3.13`、`mjlab<1.4`、`mujoco<3.8`，
-而 SuperMimic 要的正好是更新的版本。所以每套环境各自在自己的文件夹里，各有一个 `.venv/`，互不干扰。
-`uv run` 会自动用当前文件夹的那一套，所以只要 `cd` 对了地方就不会用错。
+而跟踪任务用的 mjlab 1.6 要的正好是更新的版本。所以每套环境各自在自己的文件夹里，各有一个 `.venv/`，互不干扰。
+microduck_rl 那套用 `uv run`（自动用当前文件夹的环境）。mjlab_research 那套脚本直接调用 `mjlab_research/.venv/bin/python`（`scripts/env.sh` 里的 `$PY16`）：它的 PyTorch 要用 `uv sync --extra cu130` 装，而 `uv run` 会按默认重新同步、把这个版本换掉。
 
 ## 5. 冒烟测试（约 2 分钟）
 

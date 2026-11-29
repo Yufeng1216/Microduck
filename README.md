@@ -15,64 +15,73 @@
 
 </div>
 
-Two ways to train the same kind of MLP policy for **[Microduck](https://github.com/pollen-robotics/microduck)** (Pollen Robotics), an 800 g, 25 cm bipedal duck robot:
-
-- **PPO**: model-free reinforcement learning, by massive trial and error in a GPU simulator.
-- **[SuperMimic](https://supermimic.github.io)**: first learn a differentiable world model, then train the policy with analytic gradients through it.
-
-Both train on **the same motion-tracking task, the same servo model (BAM M6, identified on the real XL330 servos) and the same simulator version**, each with its official training configuration.
-Both are exported to ONNX and scored with the same metrics in **standard CPU MuJoCo** (sim2sim).
+Motion tracking for **[Microduck](https://github.com/pollen-robotics/microduck)** (Pollen Robotics), an 800 g, 25 cm bipedal duck robot:
+one MLP policy, trained with **PPO**, that follows reference motions (walking forward, backward, sideways, turning) in simulation,
+on a servo model identified on the real XL330 servos (**BAM M6**: voltage control, back-EMF, load-dependent friction).
 Everything runs on one RTX 3070 laptop, with a cloud budget of at most $20.
 
-**Task:** follow a reference motion: walking forward, backward, sideways, turning in place and while walking.
-**Motion library:** 21 clips × 12 s, recorded in simulation from Pollen's official walking policy ([docs/06](docs/06_motion_library.md)).
+**Task:** follow a reference motion clip by clip.
+**Motion library:** 21 clips × 12 s, recorded in simulation from Pollen's official walking policy ([docs/05](docs/05_motion_library.md)).
 
-| Forward | Sideways | Turning in place | Turning while walking |
-|---|---|---|---|
-| ![walking forward](assets/ref_fwd.gif) | ![walking sideways](assets/ref_left.gif) | ![turning in place](assets/ref_turn_left.gif) | ![turning while walking](assets/ref_fwd_turn_left.gif) |
+| | Forward | Sideways | Turning in place | Turning while walking |
+|---|---|---|---|---|
+| **Reference** | ![walking forward, reference](assets/ref_fwd.gif) | ![walking sideways, reference](assets/ref_left.gif) | ![turning in place, reference](assets/ref_turn_left.gif) | ![turning while walking, reference](assets/ref_fwd_turn_left.gif) |
+| **PPO policy** | ![walking forward, policy](assets/ppo_fwd.gif) | ![walking sideways, policy](assets/ppo_left.gif) | ![turning in place, policy](assets/ppo_turn_left.gif) | ![turning while walking, policy](assets/ppo_fwd_turn_left.gif) |
 
-<sub>Reference motions from the library, played back in MuJoCo at real speed. These are what both methods learn to track; their own rollouts go here once training is done.</sub>
+<sub>Top: reference motions from the library, played back in MuJoCo at real speed. Bottom: the trained policy doing the same clips in the physics simulation, with the BAM servo model ([docs/07 §3](docs/07_evaluation.md)). Same seconds of each clip, side by side.</sub>
 
-> **Status:** 🔄 training. Done: environments, BAM ported to mjlab 1.6, the shared tracking task and its motion library. Running now: PPO (official 30,000 iterations), then SuperMimic (until its tracking error plateaus). Not started: the evaluation.
+> **Status:** ✅ done: training, evaluation, robustness check.
 
 ## How it works
 
-| Method | Paper | Policy | Idea | Framework |
-|---|---|---|---|---|
-| **MLP + PPO** | [Schulman et al., 2017](https://arxiv.org/abs/1707.06347) | MLP 512-256-128 | 4096 ducks simulated at once on the GPU; the policy gradient is estimated from advantages, and each update is clipped to stay close to the old policy | mjlab 1.6 + rsl_rl (the walking baseline that makes the reference motions: [microduck_rl](https://github.com/pollen-robotics/microduck_rl), mjlab 1.3) |
-| **MLP + SuperMimic** | [Liao et al., CoRL 2026](https://supermimic.github.io) | MLP | learn a world model from simulator data; the policy imagines a few steps inside it and the tracking error is backpropagated through them (BPTT); gradients never pass through the simulator | [supermimic](https://github.com/HybridRobotics/supermimic) (mjlab 1.6) |
+```
+microduck_rl (mjlab 1.3)        Pollen's walking policy        mjlab 1.6 + BAM (ported)
+PPO walking baseline     -->    records 21 reference clips --> tracking task --> PPO, 30k iterations --> clip-by-clip evaluation
+docs/02                         docs/05                        docs/03, 04       docs/06                   docs/07
+```
 
-- **Same world.** Both train on one tracking task on mjlab 1.6, with the BAM M6 servo model (voltage control, back-EMF, load-dependent friction) and the same randomization. Only the learning method changes.
-- **Same test.** Training runs in MuJoCo Warp (GPU); evaluation moves to CPU MuJoCo + BAM on the same reference motions: tracking error, fall rate, per-motion success.
-- **Consumer hardware.** The full scale (4096 parallel environments) fits on an 8 GB laptop GPU at 3.6 s per iteration ([docs/00](docs/00_environment.md) §6).
+| Part | What | Where |
+|---|---|---|
+| **Servo model** | BAM M6 for the XL330 (battery 6.5–8.2 V with sag, 3–6 step command delay), ported from mjlab 1.3 to 1.6 and checked against the original (0.003° on pendulum rollouts) | [docs/03](docs/03_bam_port.md), `third_party/bam/` |
+| **Task** | mjlab's BeyondMimic tracking task for G1, rebuilt for the duck: length-based numbers scaled ×0.2, speeds ×0.4 | [docs/04](docs/04_tracking_task.md), `src/microduck_bench/` |
+| **Learning** | PPO ([Schulman et al., 2017](https://arxiv.org/abs/1707.06347)), MLP 512-256-128, 4096 ducks in parallel on the GPU, mjlab's official settings | [docs/06](docs/06_training.md) |
+| **Test** | every clip, 4 ducks each with a fixed random seed: success, survival, tracking errors; then disturbances turned up one at a time for robustness | [docs/07](docs/07_evaluation.md) |
 
 ## Results
 
-> No results yet. This section is filled in once both methods are trained and evaluated.
+`model_29999.pt` (30,000 iterations, ~13 h on the laptop), 21 clips × 4 ducks, 12 s each ([docs/07](docs/07_evaluation.md)):
+
+| Success (no fall in 12 s) | Body-part error | Joint error | Root drift over 12 s |
+|---|---|---|---|
+| **100%** (84/84) | **4.3 mm** | 0.16 rad | 2.5 cm |
+
+Standing: 1.4 mm; walking, turning and sidestepping: 3–6 mm, about 4% of the duck's height.
+
+**Robustness** ([docs/07 §4](docs/07_evaluation.md)): pushes, floor friction, battery voltage and command delay cause no falls inside their training ranges; falls start only at twice the training push or twice the training delay.
 
 ## Repository
 
 ```text
-scripts/         run inside WSL: setup, speed test, PPO and SuperMimic training, env checks, the BAM port check
+scripts/         run inside WSL: setup, speed test, training, motion recording, evaluation, the BAM port check
 src/             our code: the Microduck tracking task for mjlab 1.6 (microduck_bench/)
 third_party/bam/ BAM, ported to mjlab 1.6 (Apache-2.0, changes listed in its README)
 docs/            the tutorial, one file per stage (English *.md, Chinese *.zh-CN.md)
-results/         (later) evaluation results per method
-assets/          the cover (made by scripts/make_hero.py) and GIFs (scripts/render_motion.py)
+results/         evaluation results (JSON, per clip)
+assets/          the cover, GIFs and training curves (made by scripts in scripts/)
 ```
 
-The upstream repos (microduck_rl, supermimic, mjlab_research) are cloned by `scripts/setup.sh` into `~/projects/microduck_ws/` inside WSL, pinned to exact commits ([how this repo works](docs/how_this_repo_works.md) §2).
+The upstream repos (microduck_rl, mjlab_research) are cloned by `scripts/setup.sh` into `~/projects/microduck_ws/` inside WSL, pinned to exact commits ([how this repo works](docs/how_this_repo_works.md) §2).
 
 ## Quick start
 
 Inside WSL2 (Ubuntu 24.04), with an NVIDIA GPU and [uv](https://docs.astral.sh/uv/):
 
 ```bash
-bash scripts/setup.sh                        # clone upstream repos, install both environments, check the GPU (docs/00)
-bash scripts/train_ppo.sh smoke              # smoke test, about 2 minutes
-bash scripts/bench.sh 4096 40                # measure this machine's speed and memory
-bash scripts/train_ppo.sh velocity           # PPO walking baseline, 2000 iterations, about 2 h on an RTX 3070 Laptop
-bash scripts/train_ppo.sh velocity --resume  # continue from the last checkpoint after an interruption
+bash scripts/setup.sh                                   # clone upstream repos, install both environments (docs/00)
+bash scripts/record_motions.sh <policy.onnx>            # record the motion library (docs/05)
+bash scripts/train_ppo_tracking.sh smoke                # smoke test, ~2 minutes
+bash scripts/train_ppo_tracking.sh full                 # PPO tracking, 30,000 iterations, ~13 h (docs/06)
+bash scripts/evaluate.sh                                # clip-by-clip evaluation -> results/ppo.json (docs/07)
 ```
 
 ## Tutorial
@@ -84,13 +93,12 @@ New to Linux and the tooling? Start with [how this repo works](docs/how_this_rep
 |---|---|---|
 | 0 | Environment: WSL2, uv, two environments, speed test | [docs/00_environment.md](docs/00_environment.md) |
 | 1 | RL basics: MDPs, value functions, PPO, the BAM servo model | [docs/01_rl_basics.md](docs/01_rl_basics.md) |
-| 2 | PPO walking baseline: the policy that will make the reference motions | [docs/02_ppo_walking_baseline.md](docs/02_ppo_walking_baseline.md) |
-| 3 | How SuperMimic learns, and fitting it on an 8 GB GPU | [docs/03_supermimic_and_memory.md](docs/03_supermimic_and_memory.md) |
-| 4 | Moving the BAM servo model to mjlab 1.6 | [docs/04_bam_port.md](docs/04_bam_port.md) |
-| 5 | The motion-tracking task both methods share | [docs/05_tracking_task.md](docs/05_tracking_task.md) |
-| 6 | Motion library: record a walking policy as `motion.npz` | [docs/06_motion_library.md](docs/06_motion_library.md) |
-| 7 | Training: PPO vs SuperMimic on the tracking task | ⏳ |
-| 8 | Evaluation: CPU MuJoCo sim2sim | ⏳ |
+| 2 | PPO walking baseline (microduck_rl) | [docs/02_ppo_walking_baseline.md](docs/02_ppo_walking_baseline.md) |
+| 3 | Moving the BAM servo model to mjlab 1.6 | [docs/03_bam_port.md](docs/03_bam_port.md) |
+| 4 | The motion-tracking task | [docs/04_tracking_task.md](docs/04_tracking_task.md) |
+| 5 | Motion library: record a walking policy as `motion.npz` | [docs/05_motion_library.md](docs/05_motion_library.md) |
+| 6 | Training PPO on the tracking task | [docs/06_training.md](docs/06_training.md) |
+| 7 | Evaluation, clip by clip | [docs/07_evaluation.md](docs/07_evaluation.md) |
 | – | How this repo works (what every file is for) | [docs/how_this_repo_works.md](docs/how_this_repo_works.md) |
 
 ## Hardware
@@ -103,6 +111,6 @@ New to Linux and the tooling? Start with [how this repo works](docs/how_this_rep
 
 Code in this repository is under the MIT License ([LICENSE](LICENSE)), except `third_party/bam/`:
 a modified copy of BAM, which stays Apache-2.0 ([its README](third_party/bam/README.md) lists the changes).
-The upstream [microduck_rl](https://github.com/pollen-robotics/microduck_rl), [supermimic](https://github.com/HybridRobotics/supermimic) and [BAM](https://github.com/Rhoban/bam) are Apache-2.0;
+The upstream [microduck_rl](https://github.com/pollen-robotics/microduck_rl), [mjlab_research](https://github.com/HybridRobotics/mjlab_research) and [BAM](https://github.com/Rhoban/bam) are Apache-2.0;
 the Microduck 3D model files are CC BY-NC-SA 4.0. They are not included here and are fetched from upstream by `setup.sh`.
 The cover and GIFs in `assets/` are renders of that 3D model (by Pollen Robotics), so they are CC BY-NC-SA 4.0 too, not MIT.

@@ -2,7 +2,7 @@
 
 Only for checking that the tracking pipeline runs (smoke tests, memory tests); the
 real motion library is recorded from a trained policy later. Writes the motion.npz
-format mjlab's tracking task and SuperMimic read.
+format mjlab's tracking task reads.
 
     python scripts/make_test_motion.py ~/projects/microduck_ws/data/microduck_stand_nod.npz
 """

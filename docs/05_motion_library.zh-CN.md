@@ -1,9 +1,9 @@
-# 06 · 动作库：把走路策略录成参考动作
+# 05 · 动作库：把走路策略录成参考动作
 
-[English](06_motion_library.md) · **简体中文**
+[English](05_motion_library.md) · **简体中文**
 
-跟踪任务（第 5 章）需要参考动作。这一章用一个走路策略在仿真里按不同的速度走，把每一帧录成 `motion.npz`，攒成一个动作库。
-前置：[第 2 章](02_ppo_walking_baseline.zh-CN.md)（走路策略），[第 5 章](05_tracking_task.zh-CN.md)（`motion.npz` 的格式）。
+跟踪任务（第 4 章）需要参考动作。这一章用一个走路策略在仿真里按不同的速度走，把每一帧录成 `motion.npz`，攒成一个动作库。
+前置：[第 2 章](02_ppo_walking_baseline.zh-CN.md)（走路策略），[第 4 章](04_tracking_task.zh-CN.md)（`motion.npz` 的格式）。
 
 ## 1. 思路
 
@@ -35,7 +35,7 @@ mkdir -p ~/projects/microduck_ws/policies/official && cd $_
 curl -L -o alpha_walking.onnx https://huggingface.co/pollen-robotics/microduck-policies/resolve/main/alpha_walking.onnx
 ```
 
-PS：参考动作只是"考题"，不参加最终对比，所以用官方策略来出题不影响公平。反而动作更像真机上的步态。
+PS：参考动作只是"考题"，要看的是我们训的跟踪策略能跟得多好，所以用官方策略来出题没问题。反而动作更像真机上的步态。
 
 ONNX 文件里存着元数据：观测的顺序、关节的顺序、站姿。录制脚本加载时会和环境**逐项核对**，有一项对不上就报错停下：
 
@@ -107,13 +107,13 @@ bash scripts/record_motions.sh ~/projects/microduck_ws/policies/official/alpha_w
 ## 6. 检查：在 1.6 的跟踪任务里能不能加载
 
 ```bash
-cd ~/projects/microduck_ws/supermimic
-export PYTHONPATH=/mnt/d/桌面/Microduck/src:/mnt/d/桌面/Microduck/third_party
-uv run python /mnt/d/桌面/Microduck/scripts/check_microduck_env.py SuperMimic-GenCoord-Microduck "$HOME/projects/microduck_ws/data/motions/*.npz"
+source /mnt/d/桌面/Microduck/scripts/env.sh
+export PYTHONPATH=$MICRODUCK_REPO/src:$MICRODUCK_REPO/third_party
+$PY16 $MICRODUCK_REPO/scripts/check_microduck_env.py Mjlab-Tracking-Flat-Microduck "$HOME/projects/microduck_ws/data/motions/*.npz"
 ```
 
 `motion_file` 可以写成通配符 `*.npz`，mjlab 会把所有片段拼成一个动作库，训练时从里面随机挑片段、随机挑起始帧。
-PPO 版和 SuperMimic 版两个任务都能正常加载 21 段。
+21 段都能正常加载。
 
 ## 7. 踩坑记录
 
@@ -126,4 +126,4 @@ PPO 版和 SuperMimic 版两个任务都能正常加载 21 段。
 
 ## 下一步
 
-动作库有了。第 7 章（还没写）：两种方法在这个动作库上正式训练。
+动作库有了。[第 6 章](06_training.zh-CN.md)：在这个动作库上正式训练 PPO。

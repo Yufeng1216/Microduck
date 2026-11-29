@@ -1,5 +1,5 @@
 """Record the motion library: run the PPO walking policy at fixed speed commands and save
-every frame as motion.npz clips (the format mjlab's tracking task and SuperMimic read).
+every frame as motion.npz clips (the format mjlab's tracking task reads).
 
 Runs in the microduck_rl environment (mjlab 1.3, original BAM), where the walking policy
 was trained. Each command gets REPEATS ducks with different domain randomization

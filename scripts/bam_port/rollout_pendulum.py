@@ -3,7 +3,7 @@
 Run it once in each environment, then compare the two files with compare.py:
 
     microduck_rl (mjlab 1.3, original BAM):  python rollout_pendulum.py out_13.npz
-    supermimic   (mjlab 1.6, ported BAM):    PYTHONPATH=third_party python rollout_pendulum.py out_16.npz
+    mjlab_research (mjlab 1.6, ported BAM):  PYTHONPATH=third_party python rollout_pendulum.py out_16.npz
 
 The logs are synthetic: the same goals, pendulums and firmware settings in both runs,
 so any difference in the output comes from the port (or from MuJoCo Warp itself).

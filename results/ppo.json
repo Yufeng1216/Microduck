@@ -1,0 +1,205 @@
+{
+  "summary": {
+    "model": "/home/yufeng/projects/microduck_ws/runs/rsl_rl/microduck_tracking/2026-11-28_06-02-02_ppo_tracking/model_29999.pt",
+    "clips": 21,
+    "repeats": 4,
+    "seconds": 11.98,
+    "success": 1.0,
+    "survived_s": 11.980000000000004,
+    "error_body_pos": 0.004317598883062601,
+    "error_joint_pos": 0.1588398516178131,
+    "error_anchor_pos": 0.025274833664298058,
+    "error_anchor_rot": 0.03802584111690521
+  },
+  "per_clip": [
+    {
+      "clip": "walk_back_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.00505879707634449,
+      "error_joint_pos": 0.18926765024662018,
+      "error_anchor_pos": 0.024355553090572357,
+      "error_anchor_rot": 0.03506271541118622
+    },
+    {
+      "clip": "walk_back_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.005257291719317436,
+      "error_joint_pos": 0.18225768208503723,
+      "error_anchor_pos": 0.039826035499572754,
+      "error_anchor_rot": 0.03373006731271744
+    },
+    {
+      "clip": "walk_back_slow_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.004455430433154106,
+      "error_joint_pos": 0.16705989837646484,
+      "error_anchor_pos": 0.038953736424446106,
+      "error_anchor_rot": 0.04503396153450012
+    },
+    {
+      "clip": "walk_back_slow_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.00463743694126606,
+      "error_joint_pos": 0.1850820928812027,
+      "error_anchor_pos": 0.03714687004685402,
+      "error_anchor_rot": 0.047080300748348236
+    },
+    {
+      "clip": "walk_fwd_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.005548998713493347,
+      "error_joint_pos": 0.16625401377677917,
+      "error_anchor_pos": 0.02898210659623146,
+      "error_anchor_rot": 0.041004907339811325
+    },
+    {
+      "clip": "walk_fwd_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.005878741852939129,
+      "error_joint_pos": 0.2566511034965515,
+      "error_anchor_pos": 0.029899517074227333,
+      "error_anchor_rot": 0.06403443217277527
+    },
+    {
+      "clip": "walk_fwd_slow_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.004620283842086792,
+      "error_joint_pos": 0.13486731052398682,
+      "error_anchor_pos": 0.03005233407020569,
+      "error_anchor_rot": 0.03196318447589874
+    },
+    {
+      "clip": "walk_fwd_slow_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.004417636431753635,
+      "error_joint_pos": 0.1303510069847107,
+      "error_anchor_pos": 0.034052420407533646,
+      "error_anchor_rot": 0.03213084861636162
+    },
+    {
+      "clip": "walk_fwd_turn_left_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.005442771594971418,
+      "error_joint_pos": 0.16849718987941742,
+      "error_anchor_pos": 0.03603634610772133,
+      "error_anchor_rot": 0.03246696665883064
+    },
+    {
+      "clip": "walk_fwd_turn_left_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.005069502163678408,
+      "error_joint_pos": 0.14414598047733307,
+      "error_anchor_pos": 0.03242035210132599,
+      "error_anchor_rot": 0.028731245547533035
+    },
+    {
+      "clip": "walk_fwd_turn_right_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.0048910025507211685,
+      "error_joint_pos": 0.15799003839492798,
+      "error_anchor_pos": 0.025192374363541603,
+      "error_anchor_rot": 0.0331248864531517
+    },
+    {
+      "clip": "walk_fwd_turn_right_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.004812581464648247,
+      "error_joint_pos": 0.16682186722755432,
+      "error_anchor_pos": 0.025551486760377884,
+      "error_anchor_rot": 0.04468512535095215
+    },
+    {
+      "clip": "walk_left_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.004216378089040518,
+      "error_joint_pos": 0.15747658908367157,
+      "error_anchor_pos": 0.0250099990516901,
+      "error_anchor_rot": 0.03273898735642433
+    },
+    {
+      "clip": "walk_left_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.004125102423131466,
+      "error_joint_pos": 0.1784174144268036,
+      "error_anchor_pos": 0.024001773446798325,
+      "error_anchor_rot": 0.0357249490916729
+    },
+    {
+      "clip": "walk_right_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.00406046723946929,
+      "error_joint_pos": 0.16097518801689148,
+      "error_anchor_pos": 0.029383879154920578,
+      "error_anchor_rot": 0.04530265927314758
+    },
+    {
+      "clip": "walk_right_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.0039742086082696915,
+      "error_joint_pos": 0.16280022263526917,
+      "error_anchor_pos": 0.02035711333155632,
+      "error_anchor_rot": 0.036881931126117706
+    },
+    {
+      "clip": "walk_stand_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.001412112032994628,
+      "error_joint_pos": 0.07468032091856003,
+      "error_anchor_pos": 0.0027408781461417675,
+      "error_anchor_rot": 0.025615109130740166
+    },
+    {
+      "clip": "walk_stand_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.0014335245359688997,
+      "error_joint_pos": 0.09752160310745239,
+      "error_anchor_pos": 0.0019241508562117815,
+      "error_anchor_rot": 0.03879685699939728
+    },
+    {
+      "clip": "walk_turn_left_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.004172118846327066,
+      "error_joint_pos": 0.17415504157543182,
+      "error_anchor_pos": 0.022902261465787888,
+      "error_anchor_rot": 0.03920643776655197
+    },
+    {
+      "clip": "walk_turn_left_1",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.0029864413663744926,
+      "error_joint_pos": 0.13376359641551971,
+      "error_anchor_pos": 0.011107434518635273,
+      "error_anchor_rot": 0.030442791059613228
+    },
+    {
+      "clip": "walk_turn_right_0",
+      "success": 1.0,
+      "survived_s": 11.98,
+      "error_body_pos": 0.004198746755719185,
+      "error_joint_pos": 0.14660075306892395,
+      "error_anchor_pos": 0.010874864645302296,
+      "error_anchor_rot": 0.04478426277637482
+    }
+  ]
+}

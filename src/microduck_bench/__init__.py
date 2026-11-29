@@ -1,5 +1,5 @@
-"""Microduck benchmark: PPO vs SuperMimic task code that runs on mjlab_research 1.6.
+"""Microduck motion tracking with PPO on mjlab 1.6 and the BAM servo model.
 
-Importing ``microduck_bench.supermimic_task`` registers the SuperMimic Microduck task.
+Importing ``microduck_bench.tasks`` registers the task ``Mjlab-Tracking-Flat-Microduck``.
 Needs ``PYTHONPATH=<repo>/src:<repo>/third_party`` (third_party holds the ported BAM).
 """

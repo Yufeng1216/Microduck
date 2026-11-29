@@ -4,8 +4,8 @@
 
 Goal: on a Windows 11 laptop, install **two** training environments through WSL2:
 
-- microduck_rl: the PPO side
-- SuperMimic: the world-model side
+- microduck_rl (mjlab 1.3): the walking baseline (chapter 2) and motion recording (chapter 5)
+- mjlab_research (mjlab 1.6): training and evaluating the tracking task (chapters 3–7)
 
 Then pass a smoke test and measure how fast this machine trains.
 
@@ -67,7 +67,7 @@ But **the upstream repos and training logs go on WSL's own disk** (`~/projects/m
 
 ```bash
 cd /mnt/d/桌面/Microduck     # this repo (the D: drive as seen from WSL)
-bash scripts/setup.sh         # clone three upstream repos at fixed commits, install both environments, check the GPU
+bash scripts/setup.sh         # clone two upstream repos at fixed commits, install both environments, check the GPU
 ```
 
 What `setup.sh` does (safe to re-run; existing clones are not downloaded again):
@@ -75,8 +75,7 @@ What `setup.sh` does (safe to re-run; existing clones are not downloaded again):
 | Upstream repo | Pinned commit | Used for |
 |---|---|---|
 | [pollen-robotics/microduck_rl](https://github.com/pollen-robotics/microduck_rl) | `0daab16` (2026-11-10) | the duck model, BAM servos, PPO training tasks |
-| [HybridRobotics/supermimic](https://github.com/HybridRobotics/supermimic) | `5fb9229` (2026-11-21) | SuperMimic: world model + policy training |
-| [HybridRobotics/mjlab_research](https://github.com/HybridRobotics/mjlab_research) | `379c55e` (2026-11-20) | the newer mjlab SuperMimic depends on |
+| [HybridRobotics/mjlab_research](https://github.com/HybridRobotics/mjlab_research) | `379c55e` (2026-11-20) | mjlab 1.6: the BeyondMimic tracking task and PPO trainer |
 
 PS: pinning exact commits keeps the project reproducible. These repos move fast; interfaces can change within a week.
 
@@ -84,23 +83,23 @@ The first run downloads about 2 GB of CUDA packages and takes roughly ten-plus m
 
 ```
 microduck_rl: 2.9.1+cu128 CUDA True
-supermimic:   2.15.0+cu132 CUDA True
+mjlab 1.6:    2.14.0+cu130 CUDA True
 ```
 
 ## 4. Why two environments
 
 The two projects need conflicting versions and cannot share one environment:
 
-| | microduck_rl | SuperMimic |
+| | microduck_rl | mjlab_research |
 |---|---|---|
 | Python | 3.12 | 3.13 |
 | mjlab | 1.3.0 (PyPI) | 1.6.0 (`../mjlab_research`) |
 | mujoco | 3.7 | 4.0.1 |
-| torch | 2.9.1 | 2.15.0 |
+| torch | 2.9.1 | 2.14.0 (cu130) |
 
 The blocker is **BAM** (the servo model, see [docs/01](01_rl_basics.md) §6). Its package metadata pins `Python<3.13`, `mjlab<1.4` and `mujoco<3.8`,
-while SuperMimic needs exactly the newer versions. So each environment lives in its own folder with its own `.venv/`.
-`uv run` always uses the current folder's environment, so being in the right folder is all it takes.
+while the tracking task's mjlab 1.6 needs exactly the newer versions. So each environment lives in its own folder with its own `.venv/`.
+The microduck_rl one is used through `uv run` (which picks the current folder's environment). Scripts call the mjlab_research one directly as `mjlab_research/.venv/bin/python` (`$PY16` in `scripts/env.sh`): its PyTorch is installed with `uv sync --extra cu130`, and `uv run` would re-sync to the default and swap it.
 
 ## 5. Smoke test (about 2 minutes)
 

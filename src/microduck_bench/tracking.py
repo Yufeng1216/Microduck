@@ -2,14 +2,15 @@
 
 Built like mjlab's ``Mjlab-Tracking-Flat-Unitree-G1`` (BeyondMimic re-implementation,
 ``mjlab/tasks/tracking/config/g1/env_cfgs.py``), with the robot swapped for Microduck.
-PPO trains on this config directly (task ``Mjlab-Tracking-Flat-Microduck``); SuperMimic
-reuses it and changes only the observation groups (see supermimic_task.py).
+Registered as ``Mjlab-Tracking-Flat-Microduck`` in tasks.py and trained with PPO.
 
 Microduck stands ~0.12 m tall against ~0.8 m for G1, so G1's length-based numbers are
 scaled down. Each scaled number is commented with the G1 value it replaces.
 """
 
 from __future__ import annotations
+
+import os
 
 from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.envs.mdp.actions import JointPositionActionCfg
@@ -65,15 +66,16 @@ def expand_bam_friction_fields(env, env_ids) -> None:
 def microduck_tracking_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   cfg = make_tracking_env_cfg()
   cfg.scene.entities = {"robot": get_microduck_robot_cfg()}
-  # G1 adds a self-collision contact sensor for a reward; SuperMimic drops that
-  # reward, and microduck_rl's walking task weighs it lightly, so it is left out.
+  # G1 adds a self-collision contact sensor for a reward; microduck_rl's walking
+  # task weighs it lightly, so it is left out.
   cfg.rewards.pop("self_collisions", None)
 
   action = cfg.actions["joint_pos"]
   assert isinstance(action, JointPositionActionCfg)
   # microduck_rl's value 1.0 (G1 uses a per-joint 0.25 * effort / stiffness). Given as a
-  # per-joint dict because SuperMimic reads the scale as a tensor (a float crashes it).
-  action.scale = {".*": 1.0}
+  # per-joint dict (mjlab turns it into a tensor). MICRODUCK_ACTION_SCALE overrides it
+  # for experiments.
+  action.scale = {".*": float(os.environ.get("MICRODUCK_ACTION_SCALE", "1.0"))}
 
   motion = cfg.commands["motion"]
   assert isinstance(motion, MotionCommandCfg)
@@ -88,7 +90,7 @@ def microduck_tracking_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   cfg.rewards["motion_body_pos"].params["std"] = 0.05  # G1 0.3 m
   cfg.rewards["motion_body_lin_vel"].params["std"] = 0.4  # G1 1.0 m/s
 
-  # Domain randomization: the three events SuperMimic's world model is told about
+  # Domain randomization: the base tracking task's three events
   # (sim_context.py), with microduck_rl's ranges, plus BAM's own (battery voltage,
   # sag, command delay: inside the actuator).
   cfg.events["foot_friction"].params["asset_cfg"].geom_names = FOOT_GEOMS

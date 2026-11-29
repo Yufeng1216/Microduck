@@ -3,7 +3,7 @@
 **English** · [简体中文](01_rl_basics.zh-CN.md)
 
 For readers who have done imitation learning but never studied reinforcement learning properly. After this chapter every line of the training log and every parameter in the config should make sense.
-The PPO and SuperMimic chapters build on it.
+Every later chapter builds on it.
 
 ## 1. How it differs from imitation learning
 
@@ -190,30 +190,16 @@ A policy that walks under all of these also walks on the real robot.
 
 ### 6.3 BAM and PPO are different things
 
-| | BAM | PPO / SuperMimic |
+| | BAM | PPO |
 |---|---|---|
 | Part of | the **environment** (part of the simulator) | the **agent** (how it learns) |
 | Question answered | given a command, how does the joint actually move? | given rewards, how should the policy's parameters change? |
 | Swapping it out | the simulation stops resembling the real robot; sim2real gets worse | learning speed and final quality change |
-| In this project | **both** methods use the same BAM M6, for fairness | this is what is being compared |
+| In this project | BAM M6 in every simulation, walking and tracking alike | PPO for every policy |
 
-So the benchmark only changes how the policy learns (PPO vs SuperMimic) and keeps the world it learns in (duck + BAM servos) fixed.
+So in this project "how it learns" is PPO, and "the world it learns in" (duck + BAM servos) is made as close to the real robot as possible.
 
-## 7. Preview: SuperMimic changes how it learns
-
-PPO is **model-free**: it knows nothing about the physics and has to **estimate** the gradient from advantages by trial and error. The estimate is noisy, hence hundreds of millions of steps.
-
-[SuperMimic](https://supermimic.github.io) (Liao et al., CoRL 2026) is **model-based**, in two parts:
-
-1. **Learn a world model**: a neural network that takes the current state and action and predicts the next state, trained on trajectories collected in the simulator (the BAM simulator here).
-2. **Train the policy inside the world model**: the world model is a neural network, so it is **differentiable**. The policy "imagines" a few steps inside it, and the tracking error is **backpropagated through those steps** into the policy parameters (BPTT). That is an **analytic gradient**, not an estimated one.
-
-With far less gradient noise it needs far less data and time. On the G1 humanoid the paper reports surpassing a PPO-trained tracker that took 7 days on 128 GPUs after 3 hours on 1 GPU.
-Gradients go **only through the world model**, never through the simulator, so the simulator (BAM included) does not need to be differentiable.
-
-The question this project asks: **does that advantage hold on an 800 g duck with strongly nonlinear servos?** The details are in the SuperMimic chapter.
-
-## 8. Reading the training log
+## 7. Reading the training log
 
 `train_ppo.sh` prints a block per iteration. The lines that matter:
 
