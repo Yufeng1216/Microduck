@@ -15,22 +15,21 @@
 
 </div>
 
-Motion tracking for **[Microduck](https://github.com/pollen-robotics/microduck)** (Pollen Robotics), an 800 g, 25 cm bipedal duck robot:
-one MLP policy, trained with **PPO**, that follows reference motions (walking forward, backward, sideways, turning) in simulation,
-on a servo model identified on the real XL330 servos (**BAM M6**: voltage control, back-EMF, load-dependent friction).
-Everything runs on one RTX 3070 laptop, with a cloud budget of at most $20.
+**What is this project:** motion tracking on **[Microduck](https://github.com/pollen-robotics/microduck)** (Pollen Robotics' bipedal duck robot, 800 g, 25 cm tall).
+We give it a reference motion (walking forward, backward, sideways, turning), and it has to do the same motion in simulation with its own 14 servos, without falling.
+The policy is an MLP trained with **PPO**; the servos use **BAM M6**, a servo model identified on the real XL330 (voltage control, back-EMF, load-dependent friction).
+Everything runs on one RTX 3070 laptop, with a cloud budget ≤ $20.
 
-**Task:** follow a reference motion clip by clip.
-**Motion library:** 21 clips × 12 s, recorded in simulation from Pollen's official walking policy ([docs/05](docs/05_motion_library.md)).
+**Where the reference motions come from:** we have no motion-capture data of the duck, so we let Pollen's official walking policy walk in simulation and record every frame: 21 clips × 12 s ([docs/05](docs/05_motion_library.md)).
 
 | | Forward | Sideways | Turning in place | Turning while walking |
 |---|---|---|---|---|
 | **Reference** | ![walking forward, reference](assets/ref_fwd.gif) | ![walking sideways, reference](assets/ref_left.gif) | ![turning in place, reference](assets/ref_turn_left.gif) | ![turning while walking, reference](assets/ref_fwd_turn_left.gif) |
 | **PPO policy** | ![walking forward, policy](assets/ppo_fwd.gif) | ![walking sideways, policy](assets/ppo_left.gif) | ![turning in place, policy](assets/ppo_turn_left.gif) | ![turning while walking, policy](assets/ppo_fwd_turn_left.gif) |
 
-<sub>Top: reference motions from the library, played back in MuJoCo at real speed. Bottom: the trained policy doing the same clips in the physics simulation, with the BAM servo model ([docs/07 §3](docs/07_evaluation.md)). Same seconds of each clip, side by side.</sub>
+<sub>Top: the reference, just poses set frame by frame, no physics. Bottom: the trained policy doing it by itself in the physics simulation, with BAM servos ([docs/07 §3](docs/07_evaluation.md)). Same seconds of each clip.</sub>
 
-> **Status:** ✅ done: training, evaluation, robustness check.
+> **Status:** ✅ training, evaluation and robustness check are done. This project is a reproduction, not a new method.
 
 ## How it works
 
@@ -42,10 +41,10 @@ docs/02                         docs/05                        docs/03, 04      
 
 | Part | What | Where |
 |---|---|---|
-| **Servo model** | BAM M6 for the XL330 (battery 6.5–8.2 V with sag, 3–6 step command delay), ported from mjlab 1.3 to 1.6 and checked against the original (0.003° on pendulum rollouts) | [docs/03](docs/03_bam_port.md), `third_party/bam/` |
-| **Task** | mjlab's BeyondMimic tracking task for G1, rebuilt for the duck: length-based numbers scaled ×0.2, speeds ×0.4 | [docs/04](docs/04_tracking_task.md), `src/microduck_bench/` |
+| **Servo model** | BAM M6 for the XL330 (battery 6.5–8.2 V with sag, 3–6 step command delay). The original only supports mjlab 1.3, so we ported it to 1.6: 0.003° from the original on pendulum rollouts | [docs/03](docs/03_bam_port.md), `third_party/bam/` |
+| **Task** | mjlab's BeyondMimic tracking task for G1, with the robot swapped for the duck: length-based numbers ×0.2, speeds ×0.4 | [docs/04](docs/04_tracking_task.md), `src/microduck_bench/` |
 | **Learning** | PPO ([Schulman et al., 2017](https://arxiv.org/abs/1707.06347)), MLP 512-256-128, 4096 ducks in parallel on the GPU, mjlab's official settings | [docs/06](docs/06_training.md) |
-| **Test** | every clip, 4 ducks each with a fixed random seed: success, survival, tracking errors; then disturbances turned up one at a time for robustness | [docs/07](docs/07_evaluation.md) |
+| **Test** | every clip, 4 ducks each, fixed random seed: success, survival, tracking error; then disturbances turned up one at a time for robustness | [docs/07](docs/07_evaluation.md) |
 
 ## Results
 
@@ -55,9 +54,9 @@ docs/02                         docs/05                        docs/03, 04      
 |---|---|---|---|
 | **100%** (84/84) | **4.3 mm** | 0.16 rad | 2.5 cm |
 
-Standing: 1.4 mm; walking, turning and sidestepping: 3–6 mm, about 4% of the duck's height.
+Standing it is only 1.4 mm off; walking, turning and sidestepping 3–6 mm, about 4% of the duck's height.
 
-**Robustness** ([docs/07 §4](docs/07_evaluation.md)): pushes, floor friction, battery voltage and command delay cause no falls inside their training ranges; falls start only at twice the training push or twice the training delay.
+**Robustness** ([docs/07 §4](docs/07_evaluation.md)): pushes, floor friction, battery voltage and command delay cause no falls inside their training ranges; it starts falling only at 2× the training push or 2× the training delay.
 
 ## Repository
 
@@ -70,7 +69,7 @@ results/         evaluation results (JSON, per clip)
 assets/          the cover, GIFs and training curves (made by scripts in scripts/)
 ```
 
-The upstream repos (microduck_rl, mjlab_research) are cloned by `scripts/setup.sh` into `~/projects/microduck_ws/` inside WSL, pinned to exact commits ([how this repo works](docs/how_this_repo_works.md) §2).
+PS: the upstream repos (microduck_rl, mjlab_research) are not in here. `scripts/setup.sh` clones them into `~/projects/microduck_ws/` inside WSL, pinned to exact commits ([how this repo works](docs/how_this_repo_works.md) §2).
 
 ## Quick start
 
@@ -86,19 +85,19 @@ bash scripts/evaluate.sh                                # clip-by-clip evaluatio
 
 ## Tutorial
 
-New to reinforcement learning? Start with chapter 1: it builds up from MDPs to every PPO hyperparameter and the BAM servo model.
-New to Linux and the tooling? Start with [how this repo works](docs/how_this_repo_works.md).
+Not familiar with RL? Start with chapter 1: from MDPs all the way to every PPO hyperparameter, then BAM.
+Not familiar with Linux and the tools? Start with [how this repo works](docs/how_this_repo_works.md).
 
 | # | Stage | Doc |
 |---|---|---|
 | 0 | Environment: WSL2, uv, two environments, speed test | [docs/00_environment.md](docs/00_environment.md) |
-| 1 | RL basics: MDPs, value functions, PPO, the BAM servo model | [docs/01_rl_basics.md](docs/01_rl_basics.md) |
+| 1 | RL basics: MDPs, value functions, PPO, BAM | [docs/01_rl_basics.md](docs/01_rl_basics.md) |
 | 2 | PPO walking baseline (microduck_rl) | [docs/02_ppo_walking_baseline.md](docs/02_ppo_walking_baseline.md) |
-| 3 | Moving the BAM servo model to mjlab 1.6 | [docs/03_bam_port.md](docs/03_bam_port.md) |
+| 3 | Moving BAM to mjlab 1.6 | [docs/03_bam_port.md](docs/03_bam_port.md) |
 | 4 | The motion-tracking task | [docs/04_tracking_task.md](docs/04_tracking_task.md) |
 | 5 | Motion library: record a walking policy as `motion.npz` | [docs/05_motion_library.md](docs/05_motion_library.md) |
 | 6 | Training PPO on the tracking task | [docs/06_training.md](docs/06_training.md) |
-| 7 | Evaluation, clip by clip | [docs/07_evaluation.md](docs/07_evaluation.md) |
+| 7 | Evaluation, GIFs, robustness | [docs/07_evaluation.md](docs/07_evaluation.md) |
 | – | How this repo works (what every file is for) | [docs/how_this_repo_works.md](docs/how_this_repo_works.md) |
 
 ## Hardware
@@ -109,8 +108,9 @@ New to Linux and the tooling? Start with [how this repo works](docs/how_this_rep
 
 ## License
 
-Code in this repository is under the MIT License ([LICENSE](LICENSE)), except `third_party/bam/`:
+Code in this repository is MIT ([LICENSE](LICENSE)), except `third_party/bam/`:
 a modified copy of BAM, which stays Apache-2.0 ([its README](third_party/bam/README.md) lists the changes).
-The upstream [microduck_rl](https://github.com/pollen-robotics/microduck_rl), [mjlab_research](https://github.com/HybridRobotics/mjlab_research) and [BAM](https://github.com/Rhoban/bam) are Apache-2.0;
-the Microduck 3D model files are CC BY-NC-SA 4.0. They are not included here and are fetched from upstream by `setup.sh`.
-The cover and GIFs in `assets/` are renders of that 3D model (by Pollen Robotics), so they are CC BY-NC-SA 4.0 too, not MIT.
+The upstream [microduck_rl](https://github.com/pollen-robotics/microduck_rl), [mjlab_research](https://github.com/HybridRobotics/mjlab_research) and [BAM](https://github.com/Rhoban/bam) are Apache-2.0.
+The Microduck 3D model is CC BY-NC-SA 4.0; it is not included here, `setup.sh` fetches it from upstream.
+
+PS: the cover and GIFs in `assets/` are renders of that 3D model (by Pollen Robotics), so they are CC BY-NC-SA 4.0 too, not MIT.

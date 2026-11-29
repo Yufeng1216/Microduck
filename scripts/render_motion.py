@@ -1,5 +1,5 @@
 """Render Microduck in MuJoCo, offscreen: a still frame (for the README cover) or a GIF
-of a motion clip played back kinematically (the reference motions of docs/06).
+of a motion clip played back kinematically (the reference motions of docs/05).
 
     MUJOCO_GL=egl python scripts/render_motion.py still OUT.png [CLIP.npz FRAME]
     MUJOCO_GL=egl python scripts/render_motion.py gif   OUT.gif CLIP.npz [SECONDS]

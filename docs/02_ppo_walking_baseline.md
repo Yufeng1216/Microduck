@@ -2,114 +2,103 @@
 
 **English** · [简体中文](02_ppo_walking_baseline.zh-CN.md)
 
-This chapter trains a walking policy with PPO. By the end you know why walking comes first, how to run training, how to resume it, and how to read the final numbers.
+This chapter trains a walking policy with PPO: why walking comes first, how to run it, how to resume after a stop, and how to read the numbers.
 Before: [chapter 0](00_environment.md) (environment installed) and [chapter 1](01_rl_basics.md) (what PPO is).
 
-## 1. Why walking first
+## 1. Why walking first:
 
-The main task of this project is **motion tracking**: give the duck a reference motion and have it follow as closely as possible (chapter 4).
-Tracking needs reference motions, and there is no motion-capture data for the duck. So:
+The main task of this project is **motion tracking**: give the duck a reference motion and make it follow as closely as it can (chapter 4).
+Limit: tracking needs reference motions, and we have no motion-capture data of the duck.
+-> So:
 
-1. Train a walking policy with PPO (**this chapter**).
-2. Let it walk at different speeds in simulation and record every frame of its pose: those are the reference motions (a later chapter).
+1). First train a walking policy with PPO (this chapter).
+2). Let it walk at different speeds in simulation and record every frame: those are the reference motions (chapter 5).
 
-This policy is not the main result; it is **the tool that makes the data**.
-PS: it is also a check. If the official walking task does not train, something is wrong with the setup and nothing later will work.
+So this policy is not the main result; it is a **tool for making data**.
 
-## 2. The task
+PS: it is also a check on the way. If even the official walking task can't be trained, something is wrong with the environment and nothing after it is worth doing.
 
-microduck_rl's official `Mjlab-Velocity-Flat-MicroDuck`: walk on flat ground at the commanded speed.
+## 2. Which task:
 
-| Item | What it is |
+microduck_rl's official `Mjlab-Velocity-Flat-MicroDuck`: walk on flat ground at a commanded velocity.
+
+| Item | Content |
 |---|---|
-| Command | forward, sideways and turning speed, resampled every few seconds; plus head and body pose commands |
-| Reward | follow the commanded speed (+), stay upright (+), lift the feet (+), jerky actions (−), foot slip (−), a dozen terms in all |
-| Servos | BAM XL330 M6, with randomized battery voltage, delay and friction |
+| Command | forward, sideways and turning velocity, resampled every few seconds; plus head and body pose commands |
+| Reward | follow the commanded velocity (+), stay upright (+), lift the feet (+), jittery actions (−), foot slip (−), a dozen terms in all |
+| Servos | BAM XL330 M6, with random battery voltage, delay and friction |
 | Network | actor and critic are both MLP 512-256-128 |
-| Scale | 4096 ducks in parallel, 2000 iterations |
+| Scale | 4096 ducks at once, 2000 iterations |
 
-All of this is the official setup, unchanged. Chapter 1 §2 and §5 explain each part.
+All official settings, none changed. What each one means: chapter 1 §2 and §5.
 
-## 3. Running it
+## 3. Running it:
 
 ```bash
 cd /mnt/d/桌面/Microduck
-bash scripts/train_ppo.sh smoke       # smoke test first: 64 ducks x 5 iterations, ~2 min, checks that everything runs
-bash scripts/train_ppo.sh velocity    # the real run: 4096 x 2000 iterations
+bash scripts/train_ppo.sh smoke       # smoke test first: 64 ducks × 5 iterations, ~2 minutes, checks it runs
+bash scripts/train_ppo.sh velocity    # the real run: 4096 ducks × 2000 iterations
 ```
 
-`train_ppo.sh` only goes into the microduck_rl folder, starts `uv run train`, and keeps a copy of the terminal output in `~/projects/microduck_ws/logs/`.
+`train_ppo.sh` is simple: it goes into microduck_rl, starts training with `uv run train`, and copies the terminal output to `~/projects/microduck_ws/logs/`.
 
-Outputs:
+The results end up in:
 
 ```
 ~/projects/microduck_ws/microduck_rl/logs/rsl_rl/velocity/<date-time>_ppo_velocity_baseline/
 ├── model_0.pt, model_250.pt, ..., model_1999.pt   a checkpoint every 250 iterations
-├── *.onnx                                          deployment model, exported automatically
-├── events.out.tfevents.*                           TensorBoard curves
+├── *.onnx                                          the exported deployment model
+├── events.out.tfevents.*                           TensorBoard curves (how to view: chapter 1 §7)
 └── params/                                         the full config of this run
 ```
 
-## 4. Resuming
+## 4. Resuming after a stop:
 
-Training takes close to 2 hours. To stop, press `Ctrl+C`; to continue later:
+Training takes almost 2 hours. If the laptop has to go off, stop with `Ctrl+C`; next time:
 
 ```bash
 bash scripts/train_ppo.sh velocity --resume
 ```
 
-It finds the newest run and its highest-numbered checkpoint and trains on from there to 2000.
+It finds the newest run and its highest-numbered checkpoint and continues from there up to 2000.
 
-PS: **you can only resume from the last checkpoint**, and one is saved every 250 iterations. Stopping at 361 throws away 251–361. If you have to stop, do it just after a multiple of 250.
+PS: it can only continue from the latest checkpoint. Checkpoints are saved every 250 iterations, so stopping at 361 throws away 251–361 -> if you stop, stop just after a multiple of 250.
 
-PS: on resume, rsl_rl's `--agent.max-iterations` means "train this many **more**", not "train up to this many".
-The first time I resumed from 250, the log said `250/2250`: 250 too many. `train_ppo.sh` now passes only what is left (2000 − 250 = 1750).
+PS: on resume, rsl_rl's `--agent.max-iterations` means "train **this many more**", not "train up to this many". The first time I resumed from 250 the log showed `250/2250`, 250 too many. Now `train_ppo.sh` computes the remaining count (2000 − 250 = 1750) and passes that.
 
-PS: every resume makes a new run folder, so one training curve is spread over several folders. Open them together in TensorBoard.
+PS: every resume creates a new folder, so one training curve is spread over several folders. Just view them together in TensorBoard.
 
-## 5. Results
+## 5. Results:
 
 On an RTX 3070 Laptop (8 GB):
 
 | Item | Value |
 |---|---|
 | Per iteration | 3.2–3.7 s (collection ~3.3 s, learning ~0.3 s) |
-| Peak GPU memory | 6.7 GB (including ~1.7 GB used by the Windows desktop) |
-| Total time | ~2 h (iterations 250 → 2000 took 1 h 46 min) |
+| Peak GPU memory | 6.7 GB (incl. ~1.7 GB used by the Windows desktop) |
+| Total time | ~2 hours (250 -> 2000 took 1 h 46 min) |
 
-The last iterations of the log:
+The last few iterations:
 
 | Log entry | Value | How to read it |
 |---|---|---|
-| `Mean episode length` | 954–960 | close to the episode limit: it **hardly falls** |
-| `Mean reward` | 119–120 | only comparable with other runs of the same task |
-| `Mean action std` | 0.18 | starts at 1.0; smaller means the policy is more certain and explores less |
-| `Metrics/twist/error_vel_xy` | 0.42 | tracking error of the straight-line speed |
-| `Metrics/twist/error_vel_yaw` | 1.07–1.13 | tracking error of the turning speed; looks high |
+| `Mean episode length` | 954–960 | close to the episode limit -> **almost never falls** |
+| `Mean reward` | 119–120 | only comparable with our other runs; the absolute value means nothing |
+| `Mean action std` | 0.18 | starts at 1.0; shrinking means the policy is more "certain", little exploration noise left |
+| `Metrics/twist/error_vel_xy` | 0.42 | tracking error of linear velocity |
+| `Metrics/twist/error_vel_yaw` | 1.07–1.13 | tracking error of turning velocity, looks large |
 
-PS: **it later turned out this policy has not learned to follow commands** (while recording motions, chapter 6): it walks at 0.3 m/s forward (0.195 m/s actual), but at smaller speeds, backwards and sideways it mostly stands still.
-The cause is training for only 2000 iterations; the official config defaults to 50,000. A high `Mean episode length` only means it doesn't fall, not that it follows commands; the speed errors show that.
+Limit: **we found out later that this policy hadn't learned to follow commands** (while recording motions in chapter 5): it walks at 0.3 m/s forward (actually 0.195 m/s), but at lower speeds, backwards or sideways it mostly stands still.
+Why: only 2000 iterations; the official config defaults to 50,000. A high `Mean episode length` only says "doesn't fall", not "walks as commanded"; look at the velocity errors for that.
+-> So chapter 5 ended up recording with Pollen's official walking policy instead.
 
-## 6. Training curves
-
-In a second WSL terminal:
-
-```bash
-cd ~/projects/microduck_ws/microduck_rl
-uv run tensorboard --logdir logs/rsl_rl
-```
-
-Open <http://localhost:6006> in a Windows browser. Chapter 1 §7 explains each curve.
-
-## 7. Pitfalls
+## 6. Pitfalls:
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The log says `250/2250` after resuming | rsl_rl's iteration count on resume means "this many more" | `train_ppo.sh` passes only the remaining count |
-| Right after resuming, `Mean reward` is 3.9 and `Mean episode length` 36 | both average the episodes that ended recently, and the first ones to end after a restart are necessarily short | nothing to do; back to normal after a few dozen iterations |
-| 100+ iterations lost after stopping | a checkpoint is saved only every 250 iterations | stop just after a multiple of 250 |
+| on resume the log shows `250/2250` | rsl_rl's resume iteration count means "this many more" (§4) | `train_ppo.sh` passes only the remaining count |
+| right after resuming, `Mean reward` is only 3.9 and `Mean episode length` only 36 | both are averages over "recently finished episodes"; on a resume every duck starts over at once, so the first episodes to finish are short | nothing to do; it recovers within a few dozen iterations |
 
-## Next
+## Next:
 
-We have a walking policy. The tracking task is built on the newer mjlab 1.6, and BAM only supports 1.3.
-[Chapter 3](03_bam_port.md) moves BAM over first.
+We have a walking policy. The tracking task is built on the newer mjlab 1.6, but BAM only supports 1.3 -> [chapter 3](03_bam_port.md) moves BAM over first.
