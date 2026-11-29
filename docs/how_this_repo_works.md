@@ -14,7 +14,7 @@ What this project does: make a duck robot **copy reference motions** in simulati
 ③ write the duck's tracking task on mjlab 1.6                              chapter 4
 ④ let Pollen's walking policy walk in simulation, record 21 reference clips chapter 5
 ⑤ train PPO on the tracking task for 30k iterations                        chapter 6
-⑥ clip-by-clip evaluation, GIFs, robustness                                chapter 7
+⑥ clip-by-clip evaluation, GIFs, robustness, sim2sim                       chapter 7
 ```
 
 PS: training and evaluation both run in the GPU simulator (MuJoCo Warp); every simulated servo is BAM M6.
@@ -60,14 +60,15 @@ Microduck/
 │   ├── evaluate.sh / .py           clip-by-clip evaluation (chapter 7)
 │   ├── render_policy.sh / .py      record the policy's own runs as README GIFs (chapter 7)
 │   ├── robustness.sh / .py         robustness check: pushes, friction, battery, delay turned up (chapter 7)
+│   ├── sim2sim.sh / sim2sim_gpu.py / sim2sim.py  sim2sim: the same policy in standard MuJoCo on the CPU + original BAM (chapter 7)
 │   └── render_motion.py / make_hero.py  render GIFs and the cover
 ├── src/microduck_bench/   our code for mjlab 1.6 (chapter 4)
 │   ├── robot.py           the duck + BAM servos
 │   ├── tracking.py        the tracking task
 │   └── tasks.py           registers the task with mjlab
 ├── third_party/bam/       BAM copied and ported to mjlab 1.6; stays Apache-2.0 (chapter 3)
-├── docs/                  the tutorial, one file per stage (English *.md, Chinese *.zh-CN.md)
-├── results/               evaluation results: ppo.json (chapter 7 §2), robustness.json (chapter 7 §4)
+├── docs/                  the tutorial, one file per stage (English *.md, Chinese *.zh-CN.md); code_walkthrough explains the code
+├── results/               evaluation results: ppo.json (chapter 7 §2), robustness.json (§4), sim2sim.json (§5)
 ├── assets/                the README cover, GIFs and training curves (made by scripts in scripts/)
 └── notes/                 personal dev log (local only, not uploaded)
 
@@ -78,6 +79,7 @@ Microduck/
 ├── runs/                  tracking checkpoints and TensorBoard logs (chapter 6)
 ├── data/motions/          the motion library (21 clips, chapter 5)
 ├── data/rollouts/         the policy's own runs (for the GIFs, chapter 7)
+├── data/sim2sim/          the GPU recording for sim2sim (chapter 7 §5)
 ├── policies/official/     Pollen's alpha_walking.onnx (chapter 5)
 └── logs/                  logs written by our scripts: speed tests, full terminal output of training
 ```

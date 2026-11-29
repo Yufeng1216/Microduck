@@ -1,8 +1,8 @@
-# 07 · Evaluation: clip-by-clip scores, GIFs, robustness
+# 07 · Evaluation: clip-by-clip scores, GIFs, robustness, sim2sim
 
 **English** · [简体中文](07_evaluation.zh-CN.md)
 
-This chapter scores the trained PPO policy under fixed rules (§1–§2), renders what it does as GIFs (§3), and checks whether it still works when conditions get worse (§4).
+This chapter scores the trained PPO policy under fixed rules (§1–§2), renders what it does as GIFs (§3), checks whether it still works when conditions get worse (§4), and finally runs it in another simulator (§5).
 Before: [chapter 4](04_tracking_task.md) (task and metrics), [chapter 6](06_training.md) (training).
 
 ## 1. Rules:
@@ -99,16 +99,16 @@ Results (the first row is the normal §2 evaluation, for comparison):
 |---|---|---|---|---|---|
 | none | | **100%** | 4.3 mm | 0.16 rad | 2.5 cm |
 | pushes | as in training (up to 0.2 m/s) | **100%** | 4.9 mm | 0.19 rad | 2.7 cm |
-| | 2× training (0.4 m/s) | 85% | 6.5 mm | 0.30 rad | 4.7 cm |
-| | 3× training (0.6 m/s) | 39% | 8.3 mm | 0.41 rad | 6.3 cm |
-| foot friction | 0.7 (training low end) | **100%** | 4.2 mm | 0.16 rad | 2.5 cm |
-| | 1.3 (training high end) | **100%** | 4.4 mm | 0.16 rad | 2.6 cm |
-| | 0.4 (more slippery than in training) | **100%** | 4.5 mm | 0.17 rad | 3.6 cm |
+|  | 2× training (0.4 m/s) | 82% | 6.6 mm | 0.30 rad | 5.1 cm |
+|  | 3× training (0.6 m/s) | 33% | 8.0 mm | 0.39 rad | 6.3 cm |
+| foot friction | 0.7 (training low end) | **100%** | 4.3 mm | 0.16 rad | 2.5 cm |
+|  | 1.3 (training high end) | **100%** | 4.4 mm | 0.16 rad | 2.6 cm |
+|  | 0.4 (more slippery than in training) | **100%** | 4.5 mm | 0.17 rad | 3.7 cm |
 | battery voltage | 6.5 V, maximum sag (weakest case in training) | **100%** | 4.5 mm | 0.20 rad | 2.6 cm |
-| | 8.2 V, no sag (strongest case in training) | **100%** | 4.3 mm | 0.15 rad | 2.7 cm |
+|  | 8.2 V, no sag (strongest case in training) | **100%** | 4.4 mm | 0.15 rad | 2.7 cm |
 | command delay | 30 ms (training high end) | **100%** | 4.3 mm | 0.16 rad | 3.0 cm |
-| | 45 ms | **100%** | 4.9 mm | 0.19 rad | 4.8 cm |
-| | 60 ms (2× the training maximum) | 69% | 9.0 mm | 0.46 rad | 6.8 cm |
+|  | 45 ms | **100%** | 4.9 mm | 0.19 rad | 4.8 cm |
+|  | 60 ms (2× the training maximum) | 68% | 8.8 mm | 0.45 rad | 7.2 cm |
 
 Takeaways:
 
@@ -117,11 +117,58 @@ Takeaways:
 - **Delay has some margin**: 50% longer than in training (45 ms) causes no falls, only more drift; twice as long (60 ms) and it starts falling.
 - **Friction and battery barely matter**: even a floor more slippery than in training causes no falls.
 
+PS: pushes have a random direction and timing, so the push rows are sensitive to the random numbers: after §5 fixed a small bug in `evaluate.py` and everything was re-run, 2× went from 85% to 82%, 3× from 39% to 33%, the 60 ms delay from 69% to 68%. Rows without pushes moved by at most 0.1 mm. The conclusions hold, but read these percentages as ± a few points.
+
 ```bash
 bash scripts/robustness.sh        # the 12 conditions above -> results/robustness.json
 ```
 
-## 5. Files:
+## 5. Sim2sim: does it still work in another simulator:
+
+What is sim2sim: training and the evaluation above use the same simulator (mjlab 1.6's MuJoCo Warp + our ported BAM). A policy may "exploit" that simulator: learn things that only hold in it.
+-> So we run the trained policy unchanged in **another simulator**; if it still works, it learned the motion itself. This is also the last step before a real robot: deployment uses the ONNX file on a CPU.
+
+| | GPU (training and evaluation) | CPU (sim2sim) |
+|---|---|---|
+| Simulator | MuJoCo Warp 4.0 (GPU, thousands of ducks at once) | standard MuJoCo 3.10 (CPU, one duck at a time) |
+| Servo model | our BAM port to mjlab 1.6 | the **original** BAM package (`bam.mujoco`, as in microduck_rl's official CPU inference script) |
+| Policy | PyTorch checkpoint | the **ONNX** file exported during training |
+
+Method:
+
+1). On the GPU, run once under fixed conditions (1 duck per clip) and record every step's state, the observation the policy saw, its action, and the errors. The conditions are the middle of each training range, nothing random: battery 7.35 V, sag gain 0.1, command delay 20 ms, foot friction 1.0.
+2). **Check**: write the GPU-recorded states into the CPU MuJoCo as they are, compute the observation and errors with the CPU code, and compare term by term. No physics involved yet, so they should be identical; any difference means the CPU code is wrong.
+3). **Run**: closed loop on the CPU: the observation comes from the CPU's own simulation, the action from ONNX, every clip from its first frame to its end, same rules as §1.
+
+Check results (the largest difference over all 21 clips and all steps):
+
+| Compared | Largest difference |
+|---|---|
+| the 8 observation terms (reference, relative pose of the reference body, IMU, joint angles/velocities, last action) | ≤ 4.2e-7 |
+| ONNX vs PyTorch action | 6.6e-7 |
+| the 4 error metrics | ≤ 5.4e-7 |
+
+All at float32 precision -> the CPU side computes the same thing as mjlab.
+
+PS: this step also found a small bug in `evaluate.py`: the step-0 observation was computed **before** the ducks were moved to the first frame of their clips. After the fix §2 and §4 were re-run with unchanged results (it only affected the first of 599 steps). Code details: [code walkthrough](code_walkthrough.md) §14.
+
+Run results:
+
+| | Success | Body-part error | Joint error | Root error |
+|---|---|---|---|---|
+| GPU (mjlab, MuJoCo Warp, ported BAM) | 100% | 4.20 mm | 0.150 rad | 2.35 cm |
+| **CPU (standard MuJoCo, original BAM, ONNX)** | **100%** | **4.48 mm** | 0.162 rad | 2.49 cm |
+
+- **None of the 21 clips fell**: with a different simulator, a different BAM implementation and a different inference runtime, the policy still does the motions.
+- The error grows by only about 0.3 mm (7%). Clip by clip the CPU is 0–0.7 mm above the GPU, with no clip much worse.
+- That 0.3 mm comes from the two simulators themselves (solver implementation, float32 vs float64, two codebases of BAM), not from a wrong observation (the check rules that out).
+
+```bash
+bash scripts/sim2sim.sh            # GPU recording -> check -> CPU closed loop -> results/sim2sim.json
+bash scripts/sim2sim.sh check      # or a single step: gpu / check / run
+```
+
+## 6. Files:
 
 | File | Purpose |
 |---|---|
@@ -130,3 +177,4 @@ bash scripts/robustness.sh        # the 12 conditions above -> results/robustnes
 | `results/ppo.json` | the §2 results, with per-clip detail |
 | `scripts/render_policy.sh` / `.py` | record the policy's own runs and render them as `assets/ppo_*.gif` (§3) |
 | `scripts/robustness.sh` / `.py` | the robustness check, written to `results/robustness.json` (§4) |
+| `scripts/sim2sim.sh`, `sim2sim_gpu.py`, `sim2sim.py` | sim2sim: GPU recording, check, CPU closed loop -> `results/sim2sim.json` (§5) |

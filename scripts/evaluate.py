@@ -33,6 +33,7 @@ from microduck_bench.tasks import TASK
 REPEATS = 4
 SEED = 0
 METRICS = ("error_body_pos", "error_joint_pos", "error_anchor_pos", "error_anchor_rot")
+STATE = ("root_pos", "root_quat", "root_lin_vel", "root_ang_vel", "joint_pos", "joint_vel")
 MOTIONS = os.environ.get("MOTIONS", str(Path.home() / "projects/microduck_ws/data/motions/*.npz"))
 
 
@@ -60,8 +61,12 @@ def ppo_policy(wrapped, checkpoint: str, device: str):
 def evaluate(model: str, tweak=None, repeats: int = REPEATS, record: bool = False):
   """Run every clip `repeats` times; return (summary, per_clip[, trajectories]).
 
-  record=True also returns, for the first duck of each clip, its root pose and joint
-  angles at every step (the same layout as a motion.npz, for render_motion.py)."""
+  record=True also returns, for the first duck of each clip, per step:
+    - its root pose and joint angles after the step (the motion.npz layout, for
+      render_motion.py);
+    - for sim2sim.py: the full robot state (`state_*`, index 0 = before the first
+      step, k+1 = after step k), the actor observation and action of step k, and
+      the task's own metrics after step k (`metric_*`)."""
   device = "cuda" if torch.cuda.is_available() else "cpu"
   torch.manual_seed(SEED)
   n_clips = len(glob.glob(os.path.expanduser(MOTIONS)))
@@ -78,28 +83,54 @@ def evaluate(model: str, tweak=None, repeats: int = REPEATS, record: bool = Fals
   wrapped.reset()
   for c in range(n_clips):  # every duck to the first frame of its clip
     cmd.reset_to_frame(torch.nonzero(clip_of == c).flatten(), int(starts[c]))
-  obs = wrapped.get_observations()
+  # reset_to_frame only writes the state: refresh what is derived from it, then compute
+  # the first observation again (get_observations() would return the one cached by
+  # reset(), from before the ducks were moved to their clips).
+  env.sim.forward()
+  cmd.update_relative_body_poses()
+  obs = wrapped._to_tensordict(env.observation_manager.compute(update_history=True))
 
   robot = env.scene["robot"]
-  traj = {"root_pos_w": [], "root_quat_w": [], "joint_pos": []}
+  traj: dict[str, list] = {k: [] for k in (
+    "root_pos_w", "root_quat_w", "joint_pos", "obs", "action",
+    *(f"state_{s}" for s in STATE), *(f"metric_{m}" for m in METRICS))}
+
+  def record_state() -> None:  # envs 0..n_clips-1 are the first duck of each clip
+    d = robot.data
+    values = {"root_pos": d.root_link_pos_w - env.scene.env_origins, "root_quat": d.root_link_quat_w,
+              "root_lin_vel": d.root_link_lin_vel_w, "root_ang_vel": d.root_link_ang_vel_w,
+              "joint_pos": d.joint_pos, "joint_vel": d.joint_vel}
+    for s in STATE:
+      traj[f"state_{s}"].append(values[s][:n_clips].cpu().numpy())
+
   steps = int((ends - starts).min()) - 1
   active = torch.ones(n, dtype=torch.bool, device=device)
   fell_at = torch.full((n,), -1, dtype=torch.long, device=device)
   sums = {m: torch.zeros(n, device=device) for m in METRICS}
   counts = torch.zeros(n, device=device)
+  if record:
+    record_state()
   with torch.no_grad():
     for k in range(steps):
-      obs, _, _, _ = wrapped.step(policy(obs))
+      action = policy(obs)
+      if record:
+        actor_obs = obs["actor"] if hasattr(obs, "keys") else obs
+        traj["obs"].append(actor_obs[:n_clips].cpu().numpy())
+        traj["action"].append(action[:n_clips].cpu().numpy())
+      obs, _, _, _ = wrapped.step(action)
       fell = env.termination_manager.terminated & active
       fell_at[fell] = k
       active &= ~fell
       for m in METRICS:  # errors after this step, only for ducks still up
         sums[m] += torch.where(active, cmd.metrics[m], 0.0)
       counts += active.float()
-      if record:  # envs 0..n_clips-1 are the first duck of each clip
+      if record:
         traj["root_pos_w"].append((robot.data.root_link_pos_w[:n_clips] - env.scene.env_origins[:n_clips]).cpu().numpy())
         traj["root_quat_w"].append(robot.data.root_link_quat_w[:n_clips].cpu().numpy())
         traj["joint_pos"].append(robot.data.joint_pos[:n_clips].cpu().numpy())
+        record_state()
+        for m in METRICS:
+          traj[f"metric_{m}"].append(cmd.metrics[m][:n_clips].cpu().numpy())
 
   mean = {m: (sums[m] / counts.clamp(min=1)).cpu().numpy() for m in METRICS}
   ok = (fell_at < 0).cpu().numpy()
@@ -122,9 +153,8 @@ def evaluate(model: str, tweak=None, repeats: int = REPEATS, record: bool = Fals
     return summary, per_clip
   trajs = {
     names[c]: {
-      "root_pos_w": np.stack(traj["root_pos_w"])[:, c], "root_quat_w": np.stack(traj["root_quat_w"])[:, c],
-      "joint_pos": np.stack(traj["joint_pos"])[:, c], "joint_names": np.array(robot.joint_names),
-      "fps": np.array(50.0), "fell_at": int(fell_at[c]),
+      **{key: np.stack(values)[:, c] for key, values in traj.items()},
+      "joint_names": np.array(robot.joint_names), "fps": np.array(50.0), "fell_at": int(fell_at[c]),
     }
     for c in range(n_clips)
   }

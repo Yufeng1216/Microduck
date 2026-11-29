@@ -29,7 +29,7 @@ Everything runs on one RTX 3070 laptop, with a cloud budget ≤ $20.
 
 <sub>Top: the reference, just poses set frame by frame, no physics. Bottom: the trained policy doing it by itself in the physics simulation, with BAM servos ([docs/07 §3](docs/07_evaluation.md)). Same seconds of each clip.</sub>
 
-> **Status:** ✅ training, evaluation and robustness check are done. This project is a reproduction, not a new method.
+> **Status:** ✅ training, evaluation, robustness check and sim2sim are done. This project is a reproduction, not a new method.
 
 ## How it works
 
@@ -44,7 +44,7 @@ docs/02                         docs/05                        docs/03, 04      
 | **Servo model** | BAM M6 for the XL330 (battery 6.5–8.2 V with sag, 3–6 step command delay). The original only supports mjlab 1.3, so we ported it to 1.6: 0.003° from the original on pendulum rollouts | [docs/03](docs/03_bam_port.md), `third_party/bam/` |
 | **Task** | mjlab's BeyondMimic tracking task for G1, with the robot swapped for the duck: length-based numbers ×0.2, speeds ×0.4 | [docs/04](docs/04_tracking_task.md), `src/microduck_bench/` |
 | **Learning** | PPO ([Schulman et al., 2017](https://arxiv.org/abs/1707.06347)), MLP 512-256-128, 4096 ducks in parallel on the GPU, mjlab's official settings | [docs/06](docs/06_training.md) |
-| **Test** | every clip, 4 ducks each, fixed random seed: success, survival, tracking error; then disturbances turned up one at a time for robustness | [docs/07](docs/07_evaluation.md) |
+| **Test** | every clip, 4 ducks each, fixed random seed: success, survival, tracking error; disturbances turned up one at a time for robustness; the ONNX policy in standard MuJoCo on the CPU (sim2sim) | [docs/07](docs/07_evaluation.md) |
 
 ## Results
 
@@ -55,6 +55,8 @@ docs/02                         docs/05                        docs/03, 04      
 | **100%** (84/84) | **4.3 mm** | 0.16 rad | 2.5 cm |
 
 Standing it is only 1.4 mm off; walking, turning and sidestepping 3–6 mm, about 4% of the duck's height.
+
+**Sim2sim** ([docs/07 §5](docs/07_evaluation.md)): the exported ONNX policy in standard MuJoCo on the CPU with the original BAM package still completes all 21 clips without a fall, body-part error 4.48 mm (4.20 mm on the GPU under the same conditions).
 
 **Robustness** ([docs/07 §4](docs/07_evaluation.md)): pushes, floor friction, battery voltage and command delay cause no falls inside their training ranges; it starts falling only at 2× the training push or 2× the training delay.
 
@@ -97,7 +99,8 @@ Not familiar with Linux and the tools? Start with [how this repo works](docs/how
 | 4 | The motion-tracking task | [docs/04_tracking_task.md](docs/04_tracking_task.md) |
 | 5 | Motion library: record a walking policy as `motion.npz` | [docs/05_motion_library.md](docs/05_motion_library.md) |
 | 6 | Training PPO on the tracking task | [docs/06_training.md](docs/06_training.md) |
-| 7 | Evaluation, GIFs, robustness | [docs/07_evaluation.md](docs/07_evaluation.md) |
+| 7 | Evaluation, GIFs, robustness, sim2sim | [docs/07_evaluation.md](docs/07_evaluation.md) |
+| – | Code walkthrough (every script, piece by piece) | [docs/code_walkthrough.md](docs/code_walkthrough.md) |
 | – | How this repo works (what every file is for) | [docs/how_this_repo_works.md](docs/how_this_repo_works.md) |
 
 ## Hardware
