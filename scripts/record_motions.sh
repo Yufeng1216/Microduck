@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Record the motion library with a walking policy (docs/06).
+# Record the motion library with a walking policy (docs/05).
 #   bash scripts/record_motions.sh [POLICY] [OUT_DIR]
 # POLICY is a .pt checkpoint or an exported .onnx (e.g. Pollen's alpha_walking.onnx).
 # Defaults: the newest ppo_velocity_baseline run's last checkpoint, and
