@@ -36,7 +36,7 @@ Why 不把上游代码复制进来：上游一直在更新，复制进来就和�
 
 本仓库（小文本文件，进 git）放在 `D:\桌面\Microduck\`，WSL 里是 `/mnt/d/桌面/Microduck`；上游仓库、环境、训练产物放在 WSL 自己的硬盘 `~/projects/microduck_ws/`（为什么见第 0 章 §4）。
 
-PS: 在 Windows 资源管理器里也能看到 WSL 的文件，地址栏输入 `\\wsl.localhost\Learning\home\yufeng\projects\microduck_ws`。
+PS: 在 Windows 资源管理器里也能看到 WSL 的文件，地址栏输入 `\\wsl.localhost\Learning\home\<你的 WSL 用户名>\projects\microduck_ws`。
 
 ## 4. 目录结构:
 
