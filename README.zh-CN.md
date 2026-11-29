@@ -83,6 +83,7 @@ bash scripts/record_motions.sh <policy.onnx>            # 录动作库（docs/05
 bash scripts/train_ppo_tracking.sh smoke                # 冒烟测试，约 2 分钟
 bash scripts/train_ppo_tracking.sh full                 # PPO 跟踪，30,000 次迭代，约 13 小时（docs/06）
 bash scripts/evaluate.sh                                # 逐段评测，结果写到 results/ppo.json（docs/07）
+bash scripts/sim2sim.sh                                 # sim2sim：CPU 上的标准 MuJoCo 跑 ONNX，结果写到 results/sim2sim.json（docs/07 §5）
 ```
 
 ## 教程
